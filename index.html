@@ -1,177 +1,424 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ageing and inequality simulator</title>
-<meta name="claude:search" content="A simple public simulator, in English and Bahasa Melayu, showing how population ageing could change the gap between rich and poor households in each Malaysian state by 2040. Pick a state, choose scenarios for ageing, incomes, jobs, women working and household size, and read the projected Gini coefficient in plain words with a chart. Also called a what-if tool or scenario explorer.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<title>Ageing-inequality simulator</title>
+<meta name="claude:search" content="A bilingual (English and Bahasa Melayu) public simulator about population ageing and the income gap, with very large text for display screens. One screen shows six Asian economies as flags on lanes against an ageing line, one has sliders for ageing pace and government spending with a chart of the income gap, and one is a six-question quiz with a score. Also called a what-if tool, scenario explorer or kiosk display.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#eef3f3);--mute:light-dark(#555b61,#a6b3b5);--teal:light-dark(#0b5d63,#4fc1c8);--up:light-dark(#b3261e,#ff8a80);--soft:light-dark(#eef5f5,#14242a);--line:light-dark(#d9dfe1,#25363b)}
+/* Every size is in rem and nothing is below 1rem. 1rem is 28px on phones and laptops and grows on big displays. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08181b);--ink:light-dark(#0c1f21,#f2f8f7);--mute:light-dark(#3f5355,#b9cbcb);--teal:light-dark(#0b5d63,#63d0d5);--on:light-dark(#fff,#04211f);--soft:light-dark(#e4f1ef,#12292d);--track:light-dark(#c3dedb,#26474b);--bar:light-dark(#4fa39d,#3c8f90);--line:light-dark(#7fa19f,#4a6b6e);--red:light-dark(#c22f1b,#ff8c76);--ok:light-dark(#0a6847,#74dcae);--sun:#ffc53d;--top:light-dark(#0b4a50,#0d3338)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,3.5vw,44px);padding-inline:max(5vw,16px)}.wrap{max-width:1180px;margin:auto}
-header .wrap{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-h1{font:400 clamp(32px,5vw,50px)/1.08 "Libre Caslon Text",Georgia,serif;margin:0 0 10px;max-width:20ch}
-h2{font:600 19px/1.3 Inter,sans-serif;margin:0 0 10px}
-p{margin:0 0 10px;max-width:68ch}
-.lang{display:flex;border:1px solid var(--line);border-radius:24px;overflow:hidden}
-.lang button{font:600 15px Inter,sans-serif;min-width:56px;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
-.lang button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
-button:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.q{margin:0 0 18px}.q .l{font-weight:600;margin-bottom:6px;display:block}
-select{width:100%;font:17px Inter,sans-serif;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{flex:1 1 0;font:15px/1.2 Inter,sans-serif;min-height:46px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600}
-.small{font-size:14px;color:var(--mute)}
-.res{background:var(--soft);border-radius:16px;padding:clamp(16px,3vw,28px)}
-.big{font:400 clamp(24px,3.2vw,34px)/1.25 "Libre Caslon Text",Georgia,serif;margin:0 0 8px}
-.big b{font-weight:400;color:var(--teal)}.big b.up{color:var(--up)}
-.nums{display:flex;flex-wrap:wrap;gap:10px 36px;margin:14px 0}
-.nums div{font-size:14px;color:var(--mute)}.nums strong{display:block;font:400 32px/1.1 "Libre Caslon Text",Georgia,serif;color:var(--ink)}
-svg{width:100%;display:block}
-.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:4px 0}.leg span::before{content:"";display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
-.drv div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;margin:8px 0;font-size:15px}
-.drv .t{position:relative;height:16px;border-radius:4px;background:light-dark(#e3ebec,#1d2f35)}
-.drv .t i{position:absolute;top:0;bottom:0;border-radius:4px}.drv .t s{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
-.drv em{grid-column:2;font-style:normal;font-size:13px;color:var(--mute);margin-top:-6px}
-.scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-.scale div{border-top:4px solid var(--teal);padding-top:8px;font-size:15px}.scale div:nth-child(2){border-color:light-dark(#7aa6a9,#2f8f96)}.scale div:nth-child(3){border-color:var(--up)}
-.scale strong{display:block;font:400 26px "Libre Caslon Text",Georgia,serif}
-footer{border-top:1px solid var(--line)}
-.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+html{font-size:max(28px,min(1.72vw,3.05vh));-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
+body,button,input,summary{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.32;overflow-x:clip}
+[hidden]{display:none!important}
+.w{max-width:64rem;margin:auto;padding-inline:max(16px,.8rem)}
+header{background:var(--top);color:#fff}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1rem;padding-block:.35rem}
+header b{flex:1 1 9rem;line-height:1.1}
+nav,.lang{display:flex;gap:6px}
+nav button,.lang button{font-size:1rem;min-height:1.75rem;padding:.1rem .5rem;border:2px solid transparent;border-radius:.35rem;background:none;color:#fff;cursor:pointer}
+nav button{border-color:#ffffff70}@media(max-width:600px){nav{flex:1 1 100%}nav button{flex:1 1 auto;padding-inline:.2rem}}
+nav [aria-current=page],.lang [aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#10201f;font-weight:700}
+h1,h2{line-height:1.12;margin:0 0 .35rem;font-weight:700;text-wrap:balance}h1{font-size:1.45rem}h2{font-size:1.3rem}
+h3{font-size:1rem;margin:0 0 .25rem}h1:focus,h2:focus,h3:focus{outline:0}
+p{margin:0 0 .5rem;max-width:44em}
+main{padding-block:.4rem 1.4rem}
+svg{display:block;width:100%}svg text{font-family:Tahoma,Verdana,"DejaVu Sans",Geneva,sans-serif;font-size:1rem}
+.f{width:1.8rem;height:1.2rem;flex:none;box-shadow:0 0 0 2px #0005;border-radius:2px;background:#fff}
+
+/* controls: one selected look everywhere = solid fill + bold + tick */
+.b{display:flex;align-items:center;gap:.45rem;font-size:1rem;line-height:1.2;text-align:left;min-height:2.1rem;;padding:.35rem .6rem;border:3px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .08s}
+.b[aria-pressed=true],.lane[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on)}
+.b[aria-pressed=true]{font-weight:700}
+.b .t{margin-left:auto;font-weight:700}
+.b.y{background:var(--ok);border-color:var(--ok);color:var(--on);font-weight:700}
+.b.x{background:var(--red);border-color:var(--red);color:var(--on);font-weight:700}
+.go{justify-content:center;text-align:center;background:var(--teal);border-color:var(--teal);color:var(--on);font-weight:700;padding-inline:1rem}
+.go:disabled{background:none;border:3px dashed var(--line);color:var(--mute);font-weight:400;cursor:default}
+.b:disabled:not(.go){cursor:default}
+.b:active:not(:disabled),.lane:active,nav button:active,.lang button:active{transform:scale(.97)}
+@media(hover:hover){.b:hover:not(:disabled):not([aria-pressed=true]):not(.go){background:var(--soft);border-color:var(--teal)}button.lane:hover:not([aria-pressed=true]){border-color:var(--teal)}.go:hover:not(:disabled){filter:brightness(1.12)}nav button:hover:not([aria-current=page]),.lang button:hover:not([aria-pressed=true]){background:#ffffff26}}
+:focus-visible{outline:5px solid var(--sun)!important;outline-offset:2px;box-shadow:0 0 0 8px #10201f}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem}
+.ex{border:3px dashed var(--red);border-radius:.45rem;padding:.3rem .6rem;max-width:none;margin:0 0 .6rem}
+.ex b,.red{color:var(--red)}
+
+/* welcome */
+.two{display:grid;gap:.8rem;align-items:start}
+.board{background:var(--soft);border-radius:.6rem;padding:.5rem}
+.lh,.axis{position:relative}.lh{height:1.75rem}
+.tag{position:absolute;top:0;background:#c22f1b;color:#fff;font-weight:700;padding:.05rem .4rem;border-radius:.3rem;white-space:nowrap}
+.lane{display:grid;width:100%;grid-template:"n v" auto "r r" auto/1fr auto;gap:.15rem .6rem;align-items:center;font-size:1rem;line-height:1.2;text-align:left;padding:.2rem 0 .35rem;border:3px solid transparent;border-radius:.45rem;background:none;color:var(--ink)}
+button.lane{cursor:pointer}
+.lane .n{grid-area:n;padding-left:.35rem}.lane .v{grid-area:v;padding-right:.35rem}
+.lane .r{grid-area:r;position:relative;height:1.3rem;margin-inline:.35rem}
+.r>i{position:absolute;left:0;top:.35rem;height:.6rem;border-radius:.3rem;background:var(--track);width:100%}.r>i+i{background:var(--bar)}
+.r u{position:absolute;top:-.12rem;bottom:-.12rem;width:6px;margin-left:-3px;background:#d8371f;outline:2px solid #fff}
+.r .f{position:absolute;top:.05rem;transform:translateX(-50%);z-index:1}
+[aria-pressed=true] .r>i+i{background:var(--sun)}
+/* gridlines every 10, and a tint past the threshold */
+.r::before{content:"";position:absolute;inset:-.3rem -1px;background:repeating-linear-gradient(90deg,var(--track) 0 2px,transparent 2px calc((100% - 2px)/6)),linear-gradient(90deg,transparent var(--th,100%),color-mix(in srgb,var(--red) 15%,transparent) var(--th,100%))}
+[aria-pressed=true] .r::before{opacity:.35}
+.ytitle,.zone{position:absolute;top:.1rem;white-space:nowrap;font-weight:700}.ytitle{display:none}.zone{color:var(--red)}
+.xtitle{text-wrap:balance;font-weight:700;text-align:center;line-height:1.2;padding:.1rem .35rem .2rem}
+.axis{border-top:4px solid var(--ink);height:1.4rem;margin-inline:calc(.35rem + 3px)}.axis span{position:absolute;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.card{border-radius:.6rem;background:var(--soft);padding:.7rem .8rem;display:flex;flex-direction:column;align-items:flex-start}
+.card h2{display:flex;align-items:center;gap:.5rem}
+.big{font-size:3.4rem;line-height:1;font-weight:700}
+.card .b{margin-top:auto}
+.bigr .big{flex:none}.chip{background:var(--sun);color:#10201f;padding:0 .25rem;border-radius:.2rem}.bigr{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;line-height:1.2}
+.gapb{display:flex;width:100%;height:.9rem;margin:0 0 .7rem;background:var(--track)}.gapb i{background:var(--bar)}.gapb i+i{background:var(--sun);box-shadow:inset 0 0 0 3px #10201f}
+@media(max-width:600px){.bigr{display:block}}
+@media(max-width:999px){.zone,.axis span:nth-child(even){display:none}}
+@media(min-width:1000px){
+ .two{grid-template-columns:1fr 16rem}
+ .lane{grid-template:"n r v" auto/7.4rem 1fr 1.7rem;gap:0;padding:.16rem 0}.lane .v{text-align:right}
+ .r u{top:-.55rem;bottom:-.55rem}.r::before{top:calc(-.16rem - 3px);bottom:calc(-.16rem - 3px)}
+ .ytitle{display:block;left:-7.4rem}.xtitle{margin-left:7.75rem;margin-right:2.05rem;padding-inline:0}
+ .lh,.axis{margin-left:calc(7.75rem + 3px);margin-right:calc(2.05rem + 3px)}
+}
+/* simulation */
+.pick{display:flex;flex-wrap:wrap;gap:.45rem;margin:.2rem 0 .7rem}
+@media(max-width:600px){.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick .b{flex-wrap:wrap;align-content:center;gap:.1rem .3rem;padding:.25rem .2rem;font-weight:400!important}.pick .b span:not(.t){order:3;flex:1 1 100%}}
+@media(min-width:1000px){.pick .b{padding-inline:.4rem;gap:.3rem}}
+.ctl{margin-bottom:.8rem}.ctl output{display:block}.ctl output b{font-size:1.3rem;line-height:1.1}
+.sl{display:grid;grid-template-columns:2.2rem 1fr 2.2rem;gap:.4rem;align-items:center;margin-top:.3rem}
+.sl .b{justify-content:center;padding:0;width:2.2rem;height:2.2rem;font-weight:700;font-size:1.3rem;border-color:var(--teal);color:var(--teal)}
+.sl .b:disabled{border:3px dashed var(--line);color:var(--mute)}
+input[type=range]{--f:0%;-webkit-appearance:none;appearance:none;width:100%;height:2.2rem;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:.55rem;border-radius:.3rem;background:linear-gradient(90deg,var(--teal) var(--f),var(--track) var(--f))}
+input[type=range]::-moz-range-track{height:.55rem;border-radius:.3rem;background:linear-gradient(90deg,var(--teal) var(--f),var(--track) var(--f))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.6rem;height:1.6rem;margin-top:-.525rem;border-radius:50%;background:var(--sun);border:5px solid var(--teal)}
+input[type=range]::-moz-range-thumb{width:1.6rem;height:1.6rem;border-radius:50%;background:var(--sun);border:5px solid var(--teal);box-sizing:border-box}
+.ends{display:flex;justify-content:space-between;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:.1rem 1.2rem}.key span::before{content:"";display:inline-block;width:1.3rem;height:.28rem;margin-right:.4rem;vertical-align:middle;background:var(--c)}
+.say{font-weight:700;font-size:1.15rem;line-height:1.25;margin:.4rem 0;min-height:2.5em;max-width:none}
+/* phones: chart, then sliders, with the result sentence pinned to the bottom so it is seen while sliding */
+@media(max-width:999px){.say{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:4px solid var(--teal);padding:.35rem 0;margin:.6rem 0 0}.cgo{margin-bottom:.6rem}}
+@media(min-width:1000px){.simg{display:grid;grid-template:"c s" auto "c g" 1fr/16.5rem 1fr;gap:0 1.2rem}.ctls{grid-area:c}.say{grid-area:s}.cgo{grid-area:g}}
+details{border-top:3px solid var(--track);padding-block:.4rem}summary{cursor:pointer;font-weight:700;min-height:1.75rem;padding-block:.2rem}
+/* quiz */
+.q{max-width:44rem;margin:auto}
+.prog{display:flex;align-items:center;gap:6px;margin-bottom:.6rem}.prog i{height:.45rem;flex:1;border-radius:.2rem;background:var(--track)}.prog i.d{background:var(--teal)}.prog i.n{background:var(--sun);outline:2px solid var(--ink)}.prog span{margin-left:.4rem;white-space:nowrap}
+.opt{display:grid;gap:.4rem}@media(min-width:800px){.opt.c{grid-template-columns:1fr 1fr}}
+.sort{border-top:3px solid var(--track);padding-block:.4rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .8rem}
+.sort>span{flex:1 1 9rem;display:flex;align-items:center;gap:.5rem}.sort.st>span{flex-basis:16rem}
+.pair{display:flex;gap:.4rem;flex:1 1 11rem;max-width:18rem}.pair .b{flex:1 1 0;justify-content:center;padding-inline:.25rem;gap:.25rem}.pair .t{margin:0}
+.fb{background:var(--soft);border-radius:.6rem;padding:.6rem .8rem;margin-top:.8rem}.fb h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;font-size:1.2rem}.fb h3 b{color:var(--teal)}.fb p:last-child{margin:0}
+.bars div{display:grid;grid-template-columns:1fr auto;gap:0 .6rem;margin:.25rem 0}.bars i{grid-column:1/-1;height:.55rem;border-radius:.2rem;background:var(--bar)}.bars .m i{background:var(--red)}
+.num{font-size:3rem;line-height:1.05;font-weight:700;margin:.3rem 0 0}.num small{font-size:1rem;font-weight:400;margin-left:.4rem}
+.score{font-size:5rem;line-height:1;font-weight:700}.score small{font-size:1.6rem;font-weight:400}
+ul{margin:0 0 .6rem;padding-left:1.1rem}li{margin:.25rem 0}
+.fb .board{padding:0}@media(max-width:600px){.fb .tag{padding-inline:.15rem}}
+#err{background:#c22f1b;color:#fff;padding:.5rem .8rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header class="band"><div class="wrap">
-<div><h1 data-t="title">Will an older Malaysia be a more unequal one?</h1>
-<p data-t="intro">See how an ageing population could change the gap between richer and poorer households in your state by 2040. Pick a state, choose what you think will happen, and read the result.</p></div>
-<div class="lang" role="group" aria-label="Language / Bahasa"><button id="l-en" aria-pressed="true">EN</button><button id="l-bm" aria-pressed="false">BM</button></div>
-</div></header>
-<main class="band" style="padding-top:0"><div class="wrap grid">
-<div id="ctl">
-<div class="q"><label class="l" for="st" data-t="q_state">Choose a state</label><select id="st"></select></div>
-<div id="qs"></div>
-<button class="btn" id="rs" data-t="reset">Start again</button>
-</div>
-<div class="res" aria-live="polite">
-<p class="big" id="sent"></p>
-<p class="small" id="range"></p>
-<div class="nums" id="nums"></div>
-<div class="leg"><span style="--c:var(--mute)" data-t="leg_obs">Survey results (DOSM)</span><span style="--c:var(--teal)" data-t="leg_proj">Projection, with likely range</span></div>
-<svg id="ch" height="260" role="img" aria-label="Gini chart"></svg>
-<h2 style="margin-top:20px" data-t="drv_h">What moves the result</h2>
-<div class="drv" id="drv"></div>
-</div>
-</div></main>
-<section class="band" style="background:var(--soft)"><div class="wrap">
-<h2 data-t="gini_h">What is the Gini coefficient?</h2>
-<p data-t="gini_p">It measures how unevenly income is shared among households. It runs from 0, where every household earns the same, to 1, where one household earns everything. Malaysia's household Gini was 0.390 in 2024.</p>
-<div class="scale"><div><strong>0.30</strong><span data-t="sc1">More equal</span></div><div><strong>0.39</strong><span data-t="sc2">Malaysia, 2024</span></div><div><strong>0.45+</strong><span data-t="sc3">Very unequal</span></div></div>
-<p data-t="ageing_p">Why ageing matters: when more people retire, many live on savings and EPF withdrawals that vary widely, which can widen the gap. As a society ages further, families tend to save more, live together and rely on social protection, which can narrow it again. This study tests which effect is stronger in each state.</p>
-</div></section>
-<footer class="band"><div class="wrap">
-<p class="small" data-t="disc">Research prototype. Results come from a statistical model of past state data (DOSM Household Income Survey, 1984–2024) and are not official forecasts. The likely range shows the model's uncertainty. Figures will be updated when the study is complete.</p>
-<p class="small" data-t="src">Data: Department of Statistics Malaysia (OpenDOSM), CC BY 4.0. Ageing is measured as people aged 65 and over for every 100 people aged 15 to 64.</p>
-</div></footer>
+<div id="err" role="alert" hidden></div>
+<header><div class="w"><b id="brand"></b><div class="lang" role="group" aria-label="Language / Bahasa"><button id="l-en">EN</button><button id="l-ms">BM</button></div><nav id="nav"><button id="n-today"></button><button id="n-simulate"></button><button id="n-quiz"></button></nav></div></header>
+<main class="w" id="app"></main>
+
+<!-- ===== STAGE 3 RESULTS =====
+     Paste the whole of stage3_results.csv (made by Step 8 of the do-file) between the two tags below.
+     While it is empty, the simulation shows an illustration marked "Example". -->
+<script type="text/csv" id="stage3-results">
+</script>
+
 <script>
-/* ===== MODEL SETTINGS: replace with final Stata estimates (threshold model: o_lo, o_hi, controls; tau = threshold ageing intensity) ===== */
-const MODEL={"names":["o_lo","o_hi","lnrinc","lnrinc_sq","infl","unemp","flfpr","hhsize","bumi","d2020"],"b":[0.001242,0.00012,0.244849,-0.018625,0.001787,0.002454,3.5e-05,-0.008774,-0.000129,-0.024443],"V":[[8.90417e-06,7.43623e-06,0.000143811,-1.19357e-05,-2.05349e-06,-2.49985e-06,4.66266e-07,-7.26289e-06,1.92802e-07,-1.55492e-05],[7.43623e-06,6.50718e-06,0.000140798,-1.15095e-05,-1.70811e-06,-2.09459e-06,5.24361e-07,-6.65862e-06,1.01143e-07,-1.2632e-05],[0.000143811,0.000140798,0.0131101,-0.000864467,1.23061e-05,1.77622e-05,1.81912e-05,-0.000262835,-8.33724e-06,-0.000341021],[-1.19357e-05,-1.15095e-05,-0.000864467,5.84331e-05,-3.94729e-08,1.26025e-07,-1.56806e-06,2.05464e-05,4.08467e-07,2.62671e-05],[-2.05349e-06,-1.70811e-06,1.23061e-05,-3.94729e-08,1.09202e-06,9.11286e-07,-1.20286e-07,5.23958e-07,-1.55592e-08,3.53346e-06],[-2.49985e-06,-2.09459e-06,1.77622e-05,1.26025e-07,9.11286e-07,1.70647e-06,-3.29711e-07,1.62603e-06,-9.38504e-08,2.79152e-06],[4.66266e-07,5.24361e-07,1.81912e-05,-1.56806e-06,-1.20286e-07,-3.29711e-07,2.54376e-07,-7.53996e-07,5.30269e-09,-9.92044e-07],[-7.26289e-06,-6.65862e-06,-0.000262835,2.05464e-05,5.23958e-07,1.62603e-06,-7.53996e-07,2.21901e-05,-2.95689e-07,1.43992e-05],[1.92802e-07,1.01143e-07,-8.33724e-06,4.08467e-07,-1.55592e-08,-9.38504e-08,5.30269e-09,-2.95689e-07,2.02319e-07,-8.84545e-07],[-1.55492e-05,-1.2632e-05,-0.000341021,2.62671e-05,3.53346e-06,2.79152e-06,-9.92044e-07,1.43992e-05,-8.84545e-07,3.86642e-05]],"tau":1.215};
-const STATES={"Johor":{"gini":0.348,"oadr":10.426,"rinc":7141.6,"infl":2.1775,"unemp":2.3,"flfpr":51.0,"hhsize":3.7,"oadr_growth":4.48,"rinc_growth":2.43,"aging_int":4.5077,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.439,0.469,0.442,0.404,0.386,0.381,0.423,0.399,0.397,0.386,0.408,0.395,0.368,0.393,0.383,0.324,0.354,0.366,0.366,0.348]},"Kedah":{"gini":0.334,"oadr":13.596,"rinc":4362.2,"infl":2.1775,"unemp":2.5,"flfpr":50.0,"hhsize":3.92,"oadr_growth":3.46,"rinc_growth":0.74,"aging_int":3.0424,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.523,0.497,0.468,0.476,0.434,0.428,0.433,0.406,0.429,0.409,0.426,0.387,0.392,0.408,0.391,0.365,0.393,0.354,0.359,0.334]},"Kelantan":{"gini":0.356,"oadr":10.884,"rinc":3964.6,"infl":2.1775,"unemp":3.6,"flfpr":43.6,"hhsize":4.83,"oadr_growth":3.01,"rinc_growth":1.66,"aging_int":1.8267,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.612,0.505,0.438,0.464,0.414,0.407,0.451,0.442,0.442,0.424,0.444,0.416,0.405,0.428,0.41,0.393,0.389,0.378,0.385,0.356]},"Melaka":{"gini":0.337,"oadr":9.535,"rinc":6540.7,"infl":2.1775,"unemp":1.6,"flfpr":58.4,"hhsize":3.45,"oadr_growth":2.85,"rinc_growth":1.8,"aging_int":0.3585,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.506,0.558,0.472,0.438,0.403,0.396,0.397,0.399,0.371,0.399,0.386,0.352,0.38,0.411,0.355,0.316,0.337,0.383,0.37,0.337]},"Negeri Sembilan":{"gini":0.343,"oadr":11.135,"rinc":5500.8,"infl":2.1775,"unemp":3.1,"flfpr":51.4,"hhsize":3.51,"oadr_growth":3.83,"rinc_growth":1.44,"aging_int":1.7087,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.465,0.49,0.432,0.422,0.431,0.366,0.406,0.384,0.408,0.392,0.401,0.38,0.385,0.372,0.382,0.361,0.38,0.391,0.369,0.343]},"Pahang":{"gini":0.319,"oadr":9.773,"rinc":4567.8,"infl":2.1775,"unemp":2.0,"flfpr":47.5,"hhsize":3.77,"oadr_growth":2.2,"rinc_growth":1.51,"aging_int":0.0922,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.445,0.384,0.478,0.416,0.372,0.35,0.369,0.373,0.359,0.332,0.404,0.389,0.38,0.382,0.354,0.36,0.324,0.33,0.308,0.319]},"Perak":{"gini":0.298,"oadr":14.387,"rinc":4648.3,"infl":2.1775,"unemp":3.6,"flfpr":50.7,"hhsize":3.58,"oadr_growth":2.87,"rinc_growth":1.87,"aging_int":1.3076,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.452,0.525,0.447,0.428,0.41,0.421,0.399,0.397,0.381,0.387,0.417,0.393,0.399,0.4,0.417,0.366,0.362,0.377,0.368,0.298]},"Perlis":{"gini":0.334,"oadr":11.427,"rinc":4515.1,"infl":2.1775,"unemp":4.1,"flfpr":47.4,"hhsize":3.13,"oadr_growth":1.83,"rinc_growth":1.16,"aging_int":1.2164,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.425,0.498,0.44,0.459,0.408,0.377,0.415,0.379,0.412,0.394,0.437,0.423,0.454,0.434,0.455,0.346,0.327,0.334,0.336,0.334]},"Pulau Pinang":{"gini":0.311,"oadr":10.939,"rinc":6891.6,"infl":2.1775,"unemp":2.0,"flfpr":57.6,"hhsize":3.3,"oadr_growth":5.02,"rinc_growth":2.42,"aging_int":4.1738,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.597,0.608,0.492,0.452,0.422,0.406,0.412,0.405,0.398,0.399,0.435,0.398,0.411,0.419,0.37,0.364,0.356,0.359,0.371,0.311]},"Sabah":{"gini":0.405,"oadr":8.814,"rinc":4893.1,"infl":2.1775,"unemp":7.6,"flfpr":56.0,"hhsize":4.64,"oadr_growth":1.76,"rinc_growth":1.03,"aging_int":1.5262,"hist_year":[1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.49,0.491,0.467,0.459,0.468,0.448,0.454,0.448,0.465,0.477,0.451,0.454,0.427,0.387,0.402,0.397,0.395,0.405]},"Sarawak":{"gini":0.361,"oadr":12.131,"rinc":5231.2,"infl":2.1775,"unemp":3.4,"flfpr":52.7,"hhsize":3.84,"oadr_growth":4.06,"rinc_growth":1.6,"aging_int":3.4973,"hist_year":[1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.501,0.498,0.465,0.441,0.467,0.44,0.447,0.407,0.445,0.44,0.442,0.448,0.44,0.391,0.386,0.387,0.382,0.361]},"Selangor":{"gini":0.332,"oadr":11.338,"rinc":10012.0,"infl":2.1775,"unemp":2.3,"flfpr":70.3,"hhsize":3.55,"oadr_growth":3.95,"rinc_growth":2.98,"aging_int":4.018,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.507,0.516,0.505,0.481,0.462,0.444,0.446,0.424,0.409,0.394,0.423,0.443,0.418,0.424,0.396,0.379,0.372,0.393,0.361,0.332]},"Terengganu":{"gini":0.263,"oadr":9.191,"rinc":5743.2,"infl":2.1775,"unemp":3.1,"flfpr":42.4,"hhsize":3.9,"oadr_growth":3.02,"rinc_growth":2.8,"aging_int":2.2323,"hist_year":[1974,1976,1979,1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.502,0.482,0.458,0.461,0.478,0.459,0.448,0.464,0.466,0.44,0.424,0.443,0.399,0.418,0.426,0.36,0.328,0.335,0.326,0.263]},"W.P. Kuala Lumpur":{"gini":0.375,"oadr":8.923,"rinc":10530.9,"infl":2.1775,"unemp":2.6,"flfpr":66.6,"hhsize":3.2,"oadr_growth":1.47,"rinc_growth":0.91,"aging_int":-0.9827,"hist_year":[1984,1987,1989,1992,1995,1997,1999,2002,2004,2007,2009,2012,2014,2016,2019,2022,2024],"hist_gini":[0.486,0.465,0.428,0.443,0.423,0.417,0.414,0.448,0.467,0.446,0.374,0.442,0.407,0.378,0.35,0.38,0.375]}};
 {
-const T={en:{
-title:"Will an older Malaysia be a more unequal one?",intro:"See how an ageing population could change the gap between richer and poorer households in your state by 2040. Pick a state, choose what you think will happen, and read the result.",
-q_state:"Choose a state",reset:"Start again",leg_obs:"Survey results (DOSM)",leg_proj:"Projection, with likely range",drv_h:"What moves the result",
-gini_h:"What is the Gini coefficient?",gini_p:"It measures how unevenly income is shared among households. It runs from 0, where every household earns the same, to 1, where one household earns everything. Malaysia's household Gini was 0.390 in 2024.",
-sc1:"More equal",sc2:"Malaysia, 2024",sc3:"Very unequal",
-ageing_p:"Why ageing matters: when more people retire, many live on savings and EPF withdrawals that vary widely, which can widen the gap. As a society ages further, families tend to save more, live together and rely on social protection, which can narrow it again. This study tests which effect is stronger in each state.",
-disc:"Research prototype. Results come from a statistical model of past state data (DOSM Household Income Survey, 1984–2024) and are not official forecasts. The likely range shows the model's uncertainty. Figures will be updated when the study is complete.",
-src:"Data: Department of Statistics Malaysia (OpenDOSM), CC BY 4.0. Ageing is measured as people aged 65 and over for every 100 people aged 15 to 64.",
-qa:"How fast will the population get older?",qa_o:["Slower","Current trend","Faster"],
-qi:"How fast will household incomes grow, after inflation?",qi_o:["Weak","Current trend","Strong"],
-qj:"Jobs in 2040",qj_o:["Fewer jobless","Same as today","More jobless"],
-qw:"Women in paid work",qw_o:["Same as today","More women working"],
-qh:"Household size",qh_o:["Same as today","Smaller households"],
-rise:"rise",fall:"fall",same:"stay about the same",
-sent:(s,v,a,b,c)=>`By 2040, income inequality in ${s} is projected to <b class="${c}">${v}</b>: from ${a} today to ${b}.`,
-range:(a,b)=>`Likely range in 2040: ${a} to ${b}.`,
-n1:"Gini today (2024)",n2:"Gini in 2040",n3:(a,b)=>`People 65+ per 100 working-age adults: ${a} today`,n3b:"in 2040",
-d:["Ageing","Income growth","Jobs","Women working","Household size"],up:"pushes inequality up",down:"pulls inequality down",none:"little effect"},
-bm:{
-title:"Adakah Malaysia yang semakin tua akan menjadi lebih tidak sama rata?",intro:"Lihat bagaimana populasi yang menua boleh mengubah jurang antara isi rumah berpendapatan tinggi dan rendah di negeri anda menjelang 2040. Pilih negeri, pilih apa yang anda jangka akan berlaku, dan baca keputusannya.",
-q_state:"Pilih negeri",reset:"Mula semula",leg_obs:"Keputusan survei (DOSM)",leg_proj:"Unjuran, dengan julat kemungkinan",drv_h:"Apa yang mempengaruhi keputusan",
-gini_h:"Apakah pekali Gini?",gini_p:"Ia mengukur sejauh mana pendapatan diagihkan secara tidak sama rata antara isi rumah. Nilainya dari 0, iaitu setiap isi rumah berpendapatan sama, hingga 1, iaitu satu isi rumah memperoleh semua pendapatan. Pekali Gini isi rumah Malaysia ialah 0.390 pada 2024.",
-sc1:"Lebih sama rata",sc2:"Malaysia, 2024",sc3:"Sangat tidak sama rata",
-ageing_p:"Mengapa penuaan penting: apabila lebih ramai bersara, ramai bergantung pada simpanan dan pengeluaran KWSP yang sangat berbeza antara satu sama lain, dan ini boleh melebarkan jurang. Apabila masyarakat semakin tua, keluarga cenderung menyimpan lebih banyak, tinggal bersama dan bergantung pada perlindungan sosial, dan ini boleh merapatkan semula jurang. Kajian ini menguji kesan mana yang lebih kuat di setiap negeri.",
-disc:"Prototaip penyelidikan. Keputusan diperoleh daripada model statistik berdasarkan data negeri yang lalu (Survei Pendapatan Isi Rumah DOSM, 1984–2024) dan bukan unjuran rasmi. Julat kemungkinan menunjukkan ketidakpastian model. Angka akan dikemas kini apabila kajian selesai.",
-src:"Data: Jabatan Perangkaan Malaysia (OpenDOSM), CC BY 4.0. Penuaan diukur sebagai bilangan penduduk berumur 65 tahun ke atas bagi setiap 100 penduduk berumur 15 hingga 64 tahun.",
-qa:"Sepantas mana penduduk akan menjadi lebih tua?",qa_o:["Lebih perlahan","Ikut trend semasa","Lebih pantas"],
-qi:"Sepantas mana pendapatan isi rumah akan meningkat, selepas inflasi?",qi_o:["Lemah","Ikut trend semasa","Kukuh"],
-qj:"Pekerjaan pada 2040",qj_o:["Kurang penganggur","Sama seperti sekarang","Lebih ramai penganggur"],
-qw:"Wanita yang bekerja",qw_o:["Sama seperti sekarang","Lebih ramai wanita bekerja"],
-qh:"Saiz isi rumah",qh_o:["Sama seperti sekarang","Isi rumah lebih kecil"],
-rise:"meningkat",fall:"menurun",same:"kekal hampir sama",
-sent:(s,v,a,b,c)=>`Menjelang 2040, ketaksamaan pendapatan di ${s} dijangka <b class="${c}">${v}</b>: daripada ${a} hari ini kepada ${b}.`,
-range:(a,b)=>`Julat kemungkinan pada 2040: ${a} hingga ${b}.`,
-n1:"Gini hari ini (2024)",n2:"Gini pada 2040",n3:(a,b)=>`Penduduk 65+ bagi setiap 100 orang dewasa umur bekerja: ${a} hari ini`,n3b:"pada 2040",
-d:["Penuaan","Pertumbuhan pendapatan","Pekerjaan","Wanita bekerja","Saiz isi rumah"],up:"menaikkan ketaksamaan",down:"menurunkan ketaksamaan",none:"kesan kecil"}};
-const $=id=>document.getElementById(id);
-let L='en';try{L=localStorage.getItem('aisim-lang')||'en'}catch(e){}
-const st={state:'Perak',a:1,i:1,j:1,w:0,h:0};
-const Q=[['a','qa'],['i','qi'],['j','qj'],['w','qw'],['h','qh']];
-$('st').innerHTML=Object.keys(STATES).map(s=>`<option>${s}</option>`).join('');
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-const chol=A=>{const n=A.length,R=A.map(r=>r.map(()=>0));for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=R[i][k]*R[j][k];R[i][j]=i===j?Math.sqrt(Math.max(s,1e-14)):s/R[j][j]}return R};
-const CH=chol(MODEL.V);
-const DR=[...Array(500)].map(()=>{const z=MODEL.b.map(rn);return MODEL.b.map((b,i)=>{let s=b;for(let j=0;j<=i;j++)s+=CH[i][j]*z[j];return s})});
-const YRS=[...Array(17)].map((_,i)=>2024+i);
-function inputs(s){
-  const ag=[0.5,1,1.5][st.a]*s.oadr_growth, ig=[0.5,s.rinc_growth,s.rinc_growth+1.5][st.i];
-  return {sg:ag,ig,un:s.unemp+[-1,0,2][st.j],fl:s.flfpr+[0,10][st.w],hh:s.hhsize-[0,0.5][st.h],inf:2};
+/* ============================ SETTINGS ============================
+   1. THRESHOLD: working value, in OADR (people 65+ per 100 aged 15-64).
+      Change it when Stage 2 is final: positions, crossing years and quiz
+      answers follow. value: null shows "still being estimated".
+   2. COLUMNS: names of the predicted change and its band in
+      stage3_results.csv. Check them with "describe" in the pilot (Step 6).
+      Once that file is pasted in, only the economies in it can be simulated.
+   ================================================================== */
+const THRESHOLD = {value: 18};
+const COLUMNS = {mean: 'mean', low: 'll_95', high: 'ul_95', level: 95};
+const NOW = 2026, BASE = 2024, LAST = 2050;
+const SPEND = [-10, 0, 10, 20, 30];
+
+/* OADR by year from START, UN World Population Prospects 2024 (medium variant from 2024) */
+const START = 1990;
+const D = {
+ MY:[6.03,6.0,6.0,6.02,6.06,6.1,6.13,6.17,6.2,6.23,6.26,6.32,6.42,6.53,6.63,6.73,6.84,6.95,7.08,7.21,7.37,7.55,7.73,7.92,8.12,8.34,8.57,8.82,9.1,9.39,9.7,9.99,10.27,10.61,10.98,11.37,11.77,12.18,12.58,12.97,13.33,13.68,14.04,14.42,14.81,15.22,15.65,16.11,16.59,17.07,17.57,18.1,18.66,19.28,19.95,20.67,21.46,22.31,23.21,24.15,25.09,26.05,27.02,28.0,28.96,29.92,30.88,31.82,32.73,33.62,34.48,35.34,36.19,37.04,37.89,38.73,39.59,40.45,41.34,42.26,43.12,43.84,44.51,45.17,45.82,46.48,47.12,47.78,48.48,49.18,49.91,50.63,51.26,51.77,52.11,52.28,52.34,52.33,52.34,52.39,52.44,52.49,52.54,52.6,52.68,52.77,52.87,52.99,53.11,53.25,53.42],
+ SG:[7.67,7.67,7.74,7.83,7.9,7.92,7.87,7.84,7.92,8.13,8.34,8.46,8.58,8.76,9.04,9.3,9.42,9.33,9.22,9.27,9.34,9.5,9.87,10.37,10.92,11.49,12.11,12.84,13.58,14.29,15.2,16.22,16.85,17.43,18.29,19.18,20.08,20.98,21.89,22.82,23.72,24.6,25.42,26.2,26.95,27.71,28.55,29.45,30.36,31.23,32.05,32.87,33.71,34.53,35.4,36.32,37.3,38.36,39.44,40.54,41.72,42.95,44.27,45.88,47.8,49.88,52.08,54.43,56.97,59.7,62.59,65.61,68.72,71.87,75.06,78.42,81.86,85.06,87.91,90.42,92.44,93.93,94.88,95.23,95.08,94.56,93.73,92.81,91.94,91.09,90.29,89.5,88.66,87.79,86.92,86.1,85.3,84.49,83.78,83.24,82.82,82.48,82.2,81.98,81.91,81.93,81.99,82.1,82.26,82.42,82.55],
+ CN:[8.12,8.27,8.45,8.66,8.88,9.1,9.32,9.52,9.76,10.02,10.25,10.46,10.62,10.77,10.89,10.99,11.13,11.31,11.48,11.66,11.89,12.17,12.52,12.93,13.42,14.04,14.73,15.54,16.41,17.29,18.22,19.08,19.95,20.72,21.15,21.4,21.59,22.19,23.53,25.02,26.38,27.72,28.93,30.31,31.95,33.67,35.44,37.14,38.79,40.32,41.59,42.65,43.54,44.32,45.17,46.13,47.2,48.5,49.75,50.91,52.28,53.97,56.0,58.13,60.31,62.73,64.76,66.08,67.16,68.11,68.96,69.71,70.37,70.95,71.5,72.18,72.91,73.56,74.25,75.05,76.0,77.1,78.41,79.96,81.79,83.78,85.87,88.36,91.12,93.95,96.81,99.78,103.14,105.98,108.04,109.29,109.47,109.05,108.23,107.3,106.38,105.48,104.59,103.73,102.89,102.08,101.33,100.62,99.98,99.4,98.9],
+ TH:[5.97,6.12,6.3,6.51,6.76,7.02,7.3,7.62,7.99,8.41,8.8,9.16,9.52,9.88,10.25,10.62,10.94,11.21,11.46,11.73,12.03,12.38,12.78,13.26,13.81,14.43,15.08,15.78,16.53,17.34,18.18,19.08,20.0,20.97,21.98,23.02,24.09,25.2,26.34,27.5,28.67,29.87,31.1,32.37,33.65,34.94,36.2,37.44,38.63,39.77,40.84,41.87,42.89,43.91,44.92,45.91,46.89,47.83,48.72,49.51,50.2,50.82,51.4,51.97,52.54,53.14,53.76,54.38,54.97,55.53,56.11,56.77,57.46,58.02,58.39,58.69,59.07,59.52,60.03,60.57,61.15,61.75,62.35,62.97,63.58,64.2,64.84,65.51,66.15,66.72,67.21,67.6,67.89,68.1,68.21,68.23,68.2,68.11,67.99,67.86,67.7,67.53,67.37,67.22,67.09,66.98,66.89,66.82,66.78,66.75,66.74],
+ KR:[7.05,7.21,7.4,7.62,7.86,8.11,8.35,8.65,8.99,9.38,9.86,10.37,10.9,11.44,12.0,12.54,13.11,13.69,14.19,14.65,15.14,15.58,16.01,16.52,17.09,17.68,18.23,18.98,19.85,20.77,21.96,23.29,24.59,25.94,27.47,29.27,31.18,32.95,34.59,36.13,37.68,39.3,40.96,42.87,44.96,47.12,49.38,51.61,53.78,55.94,57.89,59.58,61.21,62.84,64.62,66.7,68.86,70.99,72.91,74.41,75.61,76.69,77.7,78.68,79.68,80.81,82.16,83.82,85.66,87.5,89.35,91.19,92.95,94.57,96.06,97.56,98.88,99.64,100.12,100.69,101.18,101.62,102.4,103.41,104.31,105.28,106.57,108.09,109.46,110.65,111.9,113.04,113.66,113.71,113.34,112.5,111.33,110.09,108.7,107.27,105.99,104.81,103.74,102.78,101.91,101.13,100.41,99.74,99.1,98.5,97.92],
+ JP:[17.41,18.07,18.78,19.5,20.25,21.03,21.88,22.79,23.7,24.61,25.58,26.62,27.63,28.52,29.49,30.75,32.1,33.38,34.66,35.69,36.36,37.51,39.35,41.32,43.13,44.7,46.03,47.09,47.91,48.52,49.13,49.74,50.06,50.28,50.66,51.04,51.39,51.74,52.13,52.62,53.25,53.6,54.08,55.02,56.01,57.17,58.54,60.09,61.81,63.59,65.19,66.55,67.73,68.77,69.69,70.47,71.11,71.64,72.17,72.68,73.1,73.39,73.59,73.7,73.69,73.55,73.36,73.15,72.86,72.59,72.3,71.97,71.63,71.3,70.99,70.74,70.57,70.44,70.37,70.37,70.4,70.51,70.74,71.05,71.39,71.75,72.14,72.54,72.97,73.38,73.81,74.22,74.57,74.83,74.98,75.04,75.02,74.94,74.76,74.54,74.33,74.14,73.95,73.78,73.62,73.49,73.38,73.29,73.23,73.21,73.22]
+};
+
+const V=THRESHOLD.value,SET=V!=null,VR=SET?Math.round(V):null; // VR = rounded, for display
+const at=(c,y)=>D[c][y-START];
+const cross=c=>{if(!SET)return null;const k=D[c].findIndex(v=>v>=V);return k<0?null:START+k};
+const past=c=>SET&&at(c,NOW)>=V;
+const speed=c=>(at(c,NOW)-at(c,NOW-10))/10;
+const recent=c=>(at(c,BASE)-at(c,BASE-10))/10;
+const pace=(c,h)=>h?(at(c,h)-at(c,BASE))/(h-BASE):recent(c);      // same formulas as Step 4 of the do-file
+const stops=c=>[0,2030,2040,2050].sort((a,b)=>pace(c,a)-pace(c,b)); // slowest to fastest
+/* Gini before and after taxes and benefits, 2019: SWIID 9.92, from Wedge_models_WDI_2012_2019 (gini_mkt, gini_disp) */
+const GINI={MY:[41.3,38.7],SG:[42.2,36.9],CN:[48.4,41.1],TH:[39.4,37.4],KR:[39.7,33.7],JP:[45.9,30.8]};
+const closed=c=>Math.round((1-GINI[c][1]/GINI[c][0])*100);
+const ALL=['MY','SG','CN','TH','KR','JP'],FASTSET=['MY','SG','KR','JP'];
+const FAST=FASTSET.reduce((a,c)=>speed(c)>speed(a)?c:a);
+const MYX=cross('MY'),MYN=Math.round(at('MY',NOW)),Y0=2026,Y1=2080;
+const MYF=Math.round(at('MY',2050)),YEARQ=MYX&&MYX>Y0&&MYX<=Y1;
+const ROUNDS=['crowd','fast',...(YEARQ?[]:['fut']),'mean','tf',...(SET?['sort']:[]),...(YEARQ?['year']:[])];
+const MAX=ROUNDS.length*10;
+const $=i=>document.getElementById(i),app=$('app');
+
+/* ---------- Stage 3 results ---------- */
+const ISO={MYS:'MY',JPN:'JP',KOR:'KR',SGP:'SG',THA:'TH',CHN:'CN'};
+const R={};let REAL=false;
+{
+  const lines=$('stage3-results').textContent.trim().split(/\r?\n/).filter(Boolean);
+  if(lines.length>1){
+    const cut=l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')),h=cut(lines[0]),ix=n=>h.indexOf(n);
+    const need=['iso3','tag','year',COLUMNS.mean,COLUMNS.low,COLUMNS.high],miss=need.filter(n=>ix(n)<0);
+    if(miss.length){$('err').hidden=false;$('err').textContent='stage3_results.csv: column not found: '+miss.join(', ')+'. Set COLUMNS at the top of the script. Showing the example instead.'}
+    else{REAL=true;for(const l of lines.slice(1)){const r=cut(l),c=ISO[r[ix('iso3')]],m=/_y(\d+)_l(m?)(\d+)$/.exec(r[ix('tag')]);if(!c||!m)continue; // teaching runs are skipped
+      const v=[COLUMNS.mean,COLUMNS.low,COLUMNS.high].map(n=>r[ix(n)]===''?NaN:+r[ix(n)]);if(v.some(isNaN))continue;
+      ((R[c]??={})[`${+m[1]}|${m[2]?-m[3]:+m[3]}`]??={})[+r[ix('year')]]=v}
+    }
+  }
 }
-function proj(s,b,inp){
-  const g=k=>{const i=MODEL.names.indexOf(k);return i<0?0:b[i]};const bq=q=>q<=MODEL.tau?g('o_lo'):g('o_hi');
-  const l0=Math.log(s.rinc);
-  return YRS.map(y=>{const h=y-2024,f=h/16,o=s.oadr*Math.pow(1+inp.sg/100,h),l=l0+h*Math.log(1+inp.ig/100);
-    const p=[h?bq(inp.sg)*o-bq(s.aging_int)*s.oadr:0, g('lnrinc')*(l-l0)+g('lnrinc_sq')*(l*l-l0*l0), g('unemp')*f*(inp.un-s.unemp), g('flfpr')*f*(inp.fl-s.flfpr), g('hhsize')*f*(inp.hh-s.hhsize)];
-    const inf=h?g('infl')*(inp.inf-s.infl):0;
-    return {y,o,p,gi:s.gini+p.reduce((a,c)=>a+c,0)+inf};});
+const SIMS=REAL?ALL.filter(c=>R[c]):ALL;
+/* path of [year, change, low, high]; [] = nothing moved; null = that run is missing */
+function path(c,h,s){
+  if(!h&&!s)return[];const end=h||LAST,o=[[BASE,0,0,0]];
+  if(REAL){const p=R[c]?.[`${h}|${s}`];if(!p||!p[end])return null;for(let y=BASE+1;y<=end;y++)if(p[y])o.push([y,...p[y]]);return o}
+  // ILLUSTRATION ONLY, not an estimate: a smooth curve so the screen can be tried before Stage 3 is run
+  for(let y=BASE+1;y<=end;y++){const t=y-BASE,e=1.2*(pace(c,h)-recent(c))*(1-Math.exp(-t/9))-2.2*Math.log(1+s/100)*(1-Math.exp(-t/6)),w=.08+.35*Math.abs(e)+.006*t;o.push([y,e,e-w,e+w])}
+  return o;
 }
-const pc=(a,q)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(q*(s.length-1))]};
-function draw(hist,pr,lo,hi){
-  const svg=$('ch'),W=svg.clientWidth||600,H=260,pl=44,pr2=12,pt=10,pb=28;
-  const ys=[...hist.map(d=>d[1]),...lo,...hi];let y0=Math.min(...ys),y1=Math.max(...ys);const pd=(y1-y0)*.1||.02;y0-=pd;y1+=pd;
-  const x0=hist[0][0],x1=2040,X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr2),Y=v=>pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);
-  const cs=getComputedStyle(document.body),teal=cs.getPropertyValue('--teal'),mute=cs.getPropertyValue('--mute'),line=cs.getPropertyValue('--line');
-  let g='';for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;g+=`<line x1="${pl}" x2="${W-pr2}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${pl-6}" y="${Y(v)+4}" font-size="12" fill="${mute}" text-anchor="end">${v.toFixed(2)}</text>`}
-  for(let x=Math.ceil(x0/10)*10;x<=x1;x+=10)g+=`<text x="${X(x)}" y="${H-8}" font-size="12" fill="${mute}" text-anchor="middle">${x}</text>`;
-  const P=a=>a.map((d,i)=>(i?'L':'M')+X(d[0]).toFixed(1)+' '+Y(d[1]).toFixed(1)).join('');
-  const band=P(YRS.map((y,i)=>[y,hi[i]]))+'L'+YRS.map((y,i)=>[y,lo[i]]).reverse().map(d=>X(d[0]).toFixed(1)+' '+Y(d[1]).toFixed(1)).join('L')+'Z';
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.innerHTML=g+`<path d="${band}" fill="${teal}" opacity=".18"/><path d="${P(hist)}" fill="none" stroke="${mute}" stroke-width="2"/>`+hist.map(d=>`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="3.5" fill="${mute}"/>`).join('')+`<path d="${P(pr)}" fill="none" stroke="${teal}" stroke-width="3"/>`;
+
+/* ---------- words ---------- */
+const T={
+en:{brand:'Ageing-inequality simulator',nav:['Today','Future','Quiz'],
+ names:{MY:'Malaysia',SG:'Singapore',CN:'China',TH:'Thailand',KR:'South Korea',JP:'Japan'},
+ line:'Threshold',
+ cite:`As a country ages, its income gap can grow. Taxes and benefits help to close it. Past the <b class="red">threshold of ${VR}</b>, that help may stop keeping up.`,
+ exnote:SET?'':'<b>Threshold: still being estimated.</b> It will appear here as a line once the study has found it.',
+ w:{h:SET?'Who has passed the ageing threshold?':'How old is each country’s population?',axis:'Older people (65+) for every 100 people of working age (15 to 64)',yax:'Country',zone:'Past the line →',
+  gap:p=>`Taxes and benefits close about <b class="chip">${p}%</b> of its income gap (2019).`,gw:'How much of the income gap gets closed?',gwp:`The yellow part of the bar is the share of the income gap that taxes and benefits close. It compares the Gini, a measure of how unevenly income is shared, before and after them. Benefits here are cash payments such as public pensions. For Malaysia the Gini goes from ${GINI.MY[0].toFixed(1)} to ${GINI.MY[1].toFixed(1)}, and for Japan from ${GINI.JP[0].toFixed(1)} to ${GINI.JP[1].toFixed(1)}. Older does not always mean more help: Thailand is older than Singapore but closes less of its gap.`,
+  unit:'older people for every 100 of working age',
+  past:y=>`<b>Past the threshold</b> since ${y}.`,soon:y=>`<b>Not past the threshold.</b> On UN projections, it gets there around <b>${y}</b>.`,never:'<b>Not past the threshold</b> before 2100.',
+  sim:n=>`Simulate ${n}`,no:'No simulation: a stable long-run link was not found.',
+  what:'What is the threshold?',whatp:SET?`Taxes and benefits narrow the gap between rich and poor. They are expected to do more of it as a country ages, but only up to a point. That point is the threshold. The value used here, ${VR} older people for every 100 of working age, is a working value from early analysis. The study will test and confirm it. The threshold is a guide drawn from many countries, not any one country’s own tipping point. Nothing jumps the day a country crosses it.`:'Taxes and government spending help narrow the gap between rich and poor. The study asks whether there is a level of ageing where that help starts to fall behind. The threshold marks that level. It will be a guide drawn from many countries, not any one country’s own tipping point, and nothing jumps the day a country crosses it.'},
+ s:{h:'What could happen to the income gap?',age:'How fast it ages',sp:'Government spending',
+  pts:'points a year',pr:'Its pace from 2014 to 2024',pu:y=>`The UN’s projected pace to ${y}`,
+  same:'No change',more:p=>`${p}% more`,less:p=>`${p}% less`,sps:'Compared with its usual path',
+  slower:'Slower',faster:'Faster',lessE:'Less',moreE:'More',dn:'Lower',up:'Higher',reset:'Reset',
+  ex:'<b>Example only.</b> This chart shows how the tool works. It is not a study result. The real results will cover only countries that pass the study’s long-run test.',
+  me:'Your choice',ba:'Nothing changes',band:'Likely range',wide:'Wider gap',narrow:'Narrower gap',axis:'Change in Gini, points',
+  start:'Move a slider to see what changes.',none:'There is no result for this mix.',
+  exs:(y,d)=>`In this example, the income gap is ${d>0?'wider':'narrower'} by ${y}.`,
+  exz:y=>`In this example, the income gap hardly changes by ${y}.`,
+  res:(y,d,l,h)=>`By ${y}, the Gini is predicted to be ${Math.abs(d).toFixed(1)} points ${d>0?'higher':'lower'} (range ${l} to ${h}).`,
+  unsure:' The range includes zero, so the direction is uncertain.',
+  other:no=>`No stable long-run link was found for: ${no.join(', ')}.`,
+  why:'Why does ageing matter?',whyp:'Incomes grow apart over a lifetime, so a country with more older people can have a wider gap. Living on savings adds to this, because savings vary widely. Pensions, taxes and public spending can narrow the gap. Families who save more for a longer life may narrow it too.',
+  how:'How to read this',howp:'The Gini measures how unevenly income is shared. A higher Gini means a wider gap. The chart compares your choice with a path where ageing keeps its recent pace and spending stays on its usual path. Results are model predictions, not the effect of a particular policy. Government spending here covers public services, and leaves out pensions and cash payments.'},
+ src:'Sources',srcp:`${SET?'Threshold: a working value from early analysis, to be confirmed by this study. ':''}Population: United Nations, World Population Prospects 2024. Figures from 2024 are projections (medium variant). Income gap: Standardized World Income Inequality Database (SWIID) 9.92, 2019. These are estimates with a margin of error, so small differences, such as between Malaysia and Thailand, should not be ranked. “Older people” are 65 and above. “Working age” is 15 to 64. No answers are collected.`,
+ z:{h:'How much do you know about ageing?',intro:`${ROUNDS.length} quick questions. About three minutes.`,start:'Start the quiz',
+  of:(i,n)=>`${i} of ${n}`,check:'Check my answer',next:'Next question',finish:'See my score',pts:p=>`+${p} points`,
+  good:'Spot on!',near:'Close!',far:'Not far off',part:'Partly right',bad:'Not quite',
+  end:p=>p>=.8?'You really know your ageing facts!':p>=.5?'Good work. You know the basics well.':'Now you know more than when you started.',
+  take:'Three things to remember',tk:[`Malaysia has about ${MYN} older people for every 100 of working age. Japan has about ${Math.round(at('JP',NOW))}.`,'How old a country is and how fast it is ageing are two different things.',SET?`Past the threshold, set here at ${VR}, help from taxes and benefits may stop keeping up with ageing.`:'The threshold is a yardstick, not a cliff. Policy still matters on both sides of it.'],
+  again:'Play again',copy:'Copy my score',copied:'Copied',ctext:s=>`I scored ${s} out of ${MAX} in the ageing quiz.`,chart:'Malaysia, older people for every 100 of working age'},
+ crowd:{q:'In Malaysia, how many older people are there for every 100 of working age?',h:'Older means 65 and above. Move the slider.',u:'older people',r:g=>`You said ${g}. The answer is about <b>${MYN}</b>. The higher this number, the older the population.`},
+ fast:{q:'Which of these is ageing the fastest?',h:'Not the oldest today, but the one getting older most quickly.',r:'<b>South Korea.</b> Being old and ageing fast are different things. Japan is the oldest of these four, but not the fastest.',cap:'Older people added for every 100 of working age, each year, 2016 to 2026'},
+ fut:{q:'By 2050, how many older people will Malaysia have for every 100 of working age?',h:`Today it has about ${MYN}. Move the slider.`,u:'older people',r:g=>`You said ${g}. The United Nations projects about <b>${MYF}</b>. That is roughly double today’s number.`},
+ mean:{q:'What does “the ageing threshold” mean in this study?',h:'Pick the best description.',o:['The age when a person should retire','The level of ageing where help from taxes and benefits stops keeping up','The largest number of older people a country is allowed to have'],r:SET?`Taxes and benefits narrow the gap between rich and poor. The study tests whether they <b>stop keeping up</b> once a country is old enough. The working value is ${VR} older people for every 100 of working age.`:'Taxes, pensions and public spending help narrow the gap between rich and poor. The study asks whether there is a level of ageing where that help <b>stops keeping pace</b>.'},
+ tf:{q:'True or false?',h:'Two statements about the threshold.',t:'True',f:'False',o:['The income gap jumps the moment a country passes the threshold.','The threshold is a guide from many countries, not Malaysia’s own tipping point.'],r:'The first is <b>false</b>: ageing is gradual, so nothing jumps overnight. The second is <b>true</b>: it is a yardstick for comparing countries.'},
+ sort:{q:`The threshold is ${VR}. Who has passed it?`,h:`Malaysia has about ${MYN} older people for every 100 of working age.`,b:'Not yet',p:'Passed',r:n=>`You placed ${n} of 6 correctly. This is where they stand in ${NOW}.`},
+ year:{q:`When will Malaysia reach the threshold?`,h:`The threshold is ${VR}. Malaysia is at about ${MYN} today. Move the slider to a year.`,r:g=>`You said ${g}. On UN projections, it is around <b>${MYX}</b>.`+(cross('JP')<NOW?` Japan reached the same level in ${cross('JP')}.`:'')}
+},
+ms:{brand:'Simulator penuaan dan ketidaksamaan',nav:['Kini','Simulasi','Kuiz'],
+ names:{MY:'Malaysia',SG:'Singapura',CN:'China',TH:'Thailand',KR:'Korea Selatan',JP:'Jepun'},
+ line:'Ambang',
+ cite:`Penuaan boleh melebarkan jurang pendapatan. Cukai dan bantuan merapatkannya. Selepas <b class="red">ambang ${VR}</b>, bantuan itu mungkin tidak lagi seiring.`,
+ exnote:SET?'':'<b>Ambang: masih dianggarkan.</b> Ia akan muncul di sini sebagai garis setelah kajian menemuinya.',
+ w:{h:SET?'Siapa sudah melepasi ambang penuaan?':'Setua manakah penduduk setiap negara?',axis:'Warga tua (65+) bagi setiap 100 orang umur bekerja (15 hingga 64)',yax:'Negara',zone:'Melepasi ambang →',
+  gap:p=>`Cukai dan bantuan merapatkan kira-kira <b class="chip">${p}%</b> daripada jurang pendapatannya (2019).`,gw:'Berapa banyak jurang pendapatan dirapatkan?',gwp:`Bahagian kuning pada bar ialah bahagian jurang pendapatan yang dirapatkan oleh cukai dan bantuan. Ia membandingkan Gini, iaitu ukuran ketidaksamaan agihan pendapatan, sebelum dan selepasnya. Bantuan di sini ialah bayaran tunai seperti pencen awam. Bagi Malaysia, Gini berubah daripada ${GINI.MY[0].toFixed(1)} kepada ${GINI.MY[1].toFixed(1)}, dan bagi Jepun daripada ${GINI.JP[0].toFixed(1)} kepada ${GINI.JP[1].toFixed(1)}. Lebih tua tidak semestinya lebih banyak bantuan: Thailand lebih tua daripada Singapura tetapi kurang merapatkan jurangnya.`,
+  unit:'warga tua bagi setiap 100 orang umur bekerja',
+  past:y=>`<b>Sudah melepasi ambang</b> sejak ${y}.`,soon:y=>`<b>Belum melepasi ambang.</b> Menurut unjuran PBB, sekitar <b>${y}</b>.`,never:'<b>Belum melepasi ambang</b> sebelum 2100.',
+  sim:n=>`Simulasi ${n}`,no:'Tiada simulasi: hubungan jangka panjang yang stabil tidak ditemui.',
+  what:'Apakah ambang ini?',whatp:SET?`Cukai dan bantuan merapatkan jurang antara kaya dan miskin. Kesannya dijangka bertambah apabila negara menua, tetapi hanya sehingga satu tahap. Tahap itulah ambang. Nilai di sini, ${VR} warga tua bagi setiap 100 orang umur bekerja, ialah nilai kerja daripada analisis awal. Kajian ini akan menguji dan mengesahkannya. Ambang ialah panduan daripada banyak negara, bukan titik perubahan bagi mana-mana negara. Tiada lonjakan pada hari sesebuah negara melepasinya.`:'Cukai dan perbelanjaan kerajaan membantu merapatkan jurang antara kaya dan miskin. Kajian ini bertanya sama ada wujud satu tahap penuaan apabila bantuan itu mula ketinggalan. Ambang menandakan tahap tersebut. Ia akan menjadi panduan daripada banyak negara, bukan titik perubahan bagi mana-mana negara, dan tiada lonjakan pada hari sesebuah negara melepasinya.'},
+ s:{h:'Apa mungkin berlaku kepada jurang pendapatan?',age:'Kepantasan penuaan',sp:'Perbelanjaan kerajaan',
+  pts:'mata setahun',pr:'Kadar 2014 hingga 2024',pu:y=>`Kadar unjuran PBB hingga ${y}`,
+  same:'Tiada perubahan',more:p=>`${p}% lebih`,less:p=>`${p}% kurang`,sps:'Berbanding laluan biasa',
+  slower:'Perlahan',faster:'Pantas',lessE:'Kurang',moreE:'Lebih',dn:'Kurangkan',up:'Tambah',reset:'Set semula',
+  ex:'<b>Contoh sahaja.</b> Carta ini menunjukkan cara alat berfungsi. Ia bukan hasil kajian. Hasil sebenar hanya meliputi negara yang lulus ujian jangka panjang kajian ini.',
+  me:'Pilihan anda',ba:'Tiada perubahan',band:'Julat berkemungkinan',wide:'Jurang melebar',narrow:'Jurang mengecil',axis:'Perubahan Gini, mata',
+  start:'Gerakkan gelongsor untuk melihat perubahan.',none:'Tiada hasil bagi gabungan ini.',
+  exs:(y,d)=>`Dalam contoh ini, jurang pendapatan ${d>0?'melebar':'mengecil'} menjelang ${y}.`,
+  exz:y=>`Dalam contoh ini, jurang pendapatan hampir tidak berubah menjelang ${y}.`,
+  res:(y,d,l,h)=>`Menjelang ${y}, Gini diramalkan ${Math.abs(d).toFixed(1)} mata lebih ${d>0?'tinggi':'rendah'} (julat ${l} hingga ${h}).`,
+  unsure:' Julat ini merangkumi sifar, jadi arahnya tidak pasti.',
+  other:no=>`Tiada hubungan jangka panjang yang stabil ditemui bagi: ${no.join(', ')}.`,
+  why:'Mengapa penuaan penting?',whyp:'Pendapatan semakin berbeza sepanjang hayat, jadi negara yang mempunyai lebih ramai warga tua boleh mengalami jurang yang lebih lebar. Hidup dengan simpanan menambah kesan ini, kerana jumlah simpanan sangat berbeza. Pencen, cukai dan perbelanjaan awam boleh merapatkan jurang. Keluarga yang menabung lebih untuk hayat yang panjang juga mungkin merapatkannya.',
+  how:'Cara membaca carta',howp:'Gini mengukur sejauh mana pendapatan diagihkan secara tidak sama rata. Gini yang lebih tinggi bermaksud jurang yang lebih lebar. Carta ini membandingkan pilihan anda dengan keadaan apabila penuaan kekal pada kadar terkini dan perbelanjaan kekal pada laluan biasa. Hasilnya ialah ramalan model, bukan kesan dasar tertentu. Perbelanjaan kerajaan di sini merangkumi perkhidmatan awam, dan tidak termasuk pencen serta bantuan tunai.'},
+ src:'Sumber',srcp:`${SET?'Ambang: nilai kerja daripada analisis awal, akan disahkan oleh kajian ini. ':''}Penduduk: Pertubuhan Bangsa-Bangsa Bersatu (PBB), World Population Prospects 2024. Angka dari 2024 ialah unjuran (varian sederhana). Jurang pendapatan: Standardized World Income Inequality Database (SWIID) 9.92, 2019. Angka ini ialah anggaran dengan ralat, jadi perbezaan kecil, seperti antara Malaysia dan Thailand, tidak patut dijadikan kedudukan. “Warga tua” berumur 65 tahun ke atas. “Umur bekerja” ialah 15 hingga 64 tahun. Tiada jawapan dikumpul.`,
+ z:{h:'Sejauh mana anda tahu tentang penuaan?',intro:`${ROUNDS.length} soalan ringkas. Kira-kira tiga minit.`,start:'Mula kuiz',
+  of:(i,n)=>`${i} / ${n}`,check:'Semak jawapan',next:'Soalan seterusnya',finish:'Lihat markah',pts:p=>`+${p} mata`,
+  good:'Tepat!',near:'Hampir tepat!',far:'Agak hampir',part:'Sebahagian betul',bad:'Kurang tepat',
+  end:p=>p>=.8?'Anda memang arif tentang penuaan!':p>=.5?'Syabas. Pengetahuan anda baik.':'Kini anda lebih tahu berbanding tadi.',
+  take:'Tiga perkara untuk diingati',tk:[`Malaysia mempunyai kira-kira ${MYN} warga tua bagi setiap 100 orang umur bekerja. Jepun kira-kira ${Math.round(at('JP',NOW))}.`,'Tahap penuaan dan kepantasan penuaan ialah dua perkara berbeza.',SET?`Selepas ambang, yang ditetapkan pada ${VR}, cukai dan bantuan mungkin tidak lagi seiring dengan penuaan.`:'Ambang ialah kayu ukur, bukan jurang yang curam. Dasar tetap penting sebelum dan selepasnya.'],
+  again:'Main semula',copy:'Salin markah',copied:'Disalin',ctext:s=>`Saya mendapat ${s} daripada ${MAX} mata dalam kuiz penuaan.`,chart:'Malaysia, warga tua bagi setiap 100 orang umur bekerja'},
+ crowd:{q:'Di Malaysia, berapa ramai warga tua bagi setiap 100 orang umur bekerja?',h:'Warga tua ialah 65 tahun ke atas. Gerakkan gelongsor.',u:'warga tua',r:g=>`Jawapan anda ${g}. Jawapan sebenar kira-kira <b>${MYN}</b>. Semakin tinggi nombor ini, semakin tua penduduknya.`},
+ fast:{q:'Yang manakah menua paling pantas?',h:'Bukan yang paling tua hari ini, tetapi yang paling cepat menjadi tua.',r:'<b>Korea Selatan.</b> Tua dan cepat menua ialah perkara berbeza. Jepun paling tua antara empat ini, tetapi bukan yang paling pantas.',cap:'Pertambahan warga tua bagi setiap 100 orang umur bekerja, setiap tahun, 2016 hingga 2026'},
+ fut:{q:'Menjelang 2050, berapa ramai warga tua di Malaysia bagi setiap 100 orang umur bekerja?',h:`Hari ini kira-kira ${MYN}. Gerakkan gelongsor.`,u:'warga tua',r:g=>`Jawapan anda ${g}. PBB mengunjurkan kira-kira <b>${MYF}</b>. Itu kira-kira dua kali ganda berbanding hari ini.`},
+ mean:{q:'Apakah maksud “ambang penuaan” dalam kajian ini?',h:'Pilih penerangan yang paling tepat.',o:['Umur seseorang patut bersara','Tahap penuaan apabila cukai dan bantuan tidak lagi seiring','Bilangan maksimum warga tua yang dibenarkan di sesebuah negara'],r:SET?`Cukai dan bantuan merapatkan jurang antara kaya dan miskin. Kajian ini menguji sama ada bantuan itu <b>tidak lagi seiring</b> apabila negara cukup tua. Nilai kerjanya ialah ${VR} warga tua bagi setiap 100 orang umur bekerja.`:'Cukai, pencen dan perbelanjaan awam merapatkan jurang antara kaya dan miskin. Kajian ini bertanya sama ada wujud tahap penuaan apabila bantuan itu <b>tidak lagi seiring</b>.'},
+ tf:{q:'Betul atau salah?',h:'Dua pernyataan tentang ambang.',t:'Betul',f:'Salah',o:['Jurang pendapatan melonjak sebaik sahaja sesebuah negara melepasi ambang.','Ambang ialah panduan daripada banyak negara, bukan titik perubahan Malaysia sendiri.'],r:'Yang pertama <b>salah</b>: penuaan berlaku beransur-ansur, jadi tiada lonjakan mendadak. Yang kedua <b>betul</b>: ambang ialah kayu ukur untuk membandingkan negara.'},
+ sort:{q:`Ambang ialah ${VR}. Siapa sudah melepasinya?`,h:`Malaysia mempunyai kira-kira ${MYN} warga tua bagi setiap 100 orang umur bekerja.`,b:'Belum',p:'Sudah',r:n=>`Anda meletakkan ${n} daripada 6 dengan betul. Inilah kedudukan pada tahun ${NOW}.`},
+ year:{q:`Bilakah Malaysia akan mencapai ambang?`,h:`Ambang ialah ${VR}. Malaysia kini kira-kira ${MYN}. Gerakkan gelongsor untuk memilih tahun.`,r:g=>`Jawapan anda ${g}. Menurut unjuran PBB, sekitar tahun <b>${MYX}</b>.`+(cross('JP')<NOW?` Jepun mencapai tahap yang sama pada tahun ${cross('JP')}.`:'')}
+}};
+
+/* ---------- drawing ---------- */
+const star=(x,y,r,c,n=5,k=.4)=>`<polygon fill="${c}" points="${Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n-Math.PI/2,q=i%2?r*k:r;return (x+q*Math.cos(a)).toFixed(2)+','+(y+q*Math.sin(a)).toFixed(2)}).join(' ')}"/>`;
+const tri=(x,y,a,b)=>`<g transform="translate(${x} ${y}) rotate(${a})">${b.map((s,i)=>s?`<rect x="-2.6" y="${i*1.5-2}" width="5.2" height=".9"/>`:`<rect x="-2.6" y="${i*1.5-2}" width="2.3" height=".9"/><rect x=".3" y="${i*1.5-2}" width="2.3" height=".9"/>`).join('')}</g>`;
+const FLAG={ // drawn on 30 x 20
+ MY:`<rect width="30" height="20" fill="#fff"/>${[0,2,4,6,8,10,12].map(i=>`<rect y="${i*20/14}" width="30" height="${20/14}" fill="#cc0001"/>`).join('')}<rect width="15" height="${160/14}" fill="#010066"/><circle cx="5.6" cy="5.7" r="3.9" fill="#fc0"/><circle cx="6.7" cy="5.7" r="3.4" fill="#010066"/>${star(9.6,5.7,3,'#fc0',14,.55)}`,
+ SG:`<rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ee2536"/><circle cx="6" cy="5" r="3.7" fill="#fff"/><circle cx="7.6" cy="5" r="3.7" fill="#ee2536"/>${[0,1,2,3,4].map(i=>star(8.9+2*Math.sin(i*1.2566),5.1-2*Math.cos(i*1.2566),.8,'#fff')).join('')}`,
+ CN:`<rect width="30" height="20" fill="#de2910"/>${star(5,5,3,'#ffde00')}${[[10,2],[12,4],[12,7],[10,9]].map(p=>star(p[0],p[1],1,'#ffde00')).join('')}`,
+ TH:`<rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.34" fill="#f4f5f8"/><rect y="6.67" width="30" height="6.66" fill="#2d2a4a"/>`,
+ KR:`<rect width="30" height="20" fill="#fff"/><g transform="translate(15 10) rotate(33.7)"><circle r="5" fill="#0047a0"/><path d="M-5 0A5 5 0 0 1 5 0A2.5 2.5 0 0 1 0 0A2.5 2.5 0 0 0-5 0Z" fill="#cd2e3a"/></g><g fill="#111">${tri(6,4.6,-56,[1,1,1])}${tri(24,4.6,56,[0,1,0])}${tri(6,15.4,56,[1,0,1])}${tri(24,15.4,-56,[0,0,0])}</g>`,
+ JP:`<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>`};
+const flag=c=>`<svg viewBox="0 0 30 20" aria-hidden="true">${FLAG[c]}</svg>`;
+const adult=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><circle cx="0" cy="-19" r="3.6"/><path d="M-4.6-14.4h9.2l1 8h-2.4L2.600 0H.6L0-5-.6 0h-2L-3.200-6.400h-2.400z"/></g>`;
+const elder=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><circle cx="2.600" cy="-17.500" r="3.500"/><path d="M-4.500-6C-5-11-2.500-14 1.500-13.600c2.500.3 3.300 2.600 2.900 5L3.600-5.500 3 0H1L.2-5-1.600 0h-2z"/><path d="M3-10 7.500-8.200V0" fill="none" stroke="${c}" stroke-width="1.300" stroke-linecap="round"/></g>`;
+
+
+const fl=c=>flag(c).replace('<svg','<svg class="f"');
+const rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize);
+const SC=60,tick='<span class="t" aria-hidden="true">✓</span>',cross_='<span class="t" aria-hidden="true">✕</span>';
+
+function board(sel){ // sel===undefined: picture only
+  const L=T[S.lang],X=v=>Math.min(100,v/SC*100);
+  return`<div class="board" ${SET?`style="--th:${X(V)}%"`:''}><div class="lh"><span class="ytitle">${L.w.yax}</span>${SET?`<span class="tag" id="tag">${L.line}: ${VR}</span><span class="zone" id="zone">${L.w.zone}</span>`:''}</div>${ALL.map(c=>{const v=at(c,NOW),g=sel===undefined?'div':'button';
+   return`<${g} class="lane" ${g==='button'?`data-c="${c}" aria-pressed="${sel===c}"`:''}><span class="n">${L.names[c]}</span><span class="r"><i></i><i style="width:${X(v)}%"></i>${SET?`<u style="left:${X(V)}%"></u>`:''}${fl(c).replace('<svg',`<svg style="left:${X(v)}%"`)}</span><b class="v">${Math.round(v)}</b></${g}>`}).join('')}
+   <div class="axis" aria-hidden="true">${[0,10,20,30,40,50,60].map(v=>`<span style="left:${X(v)}%">${v}</span>`).join('')}</div><div class="xtitle">${L.w.axis}</div></div>`;
 }
-function render(){
-  const t=T[L],s=STATES[st.state],inp=inputs(s);
-  document.documentElement.lang=L==='bm'?'ms':'en';
-  document.querySelectorAll('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(typeof v==='string')e.textContent=v});
-  $('l-en').setAttribute('aria-pressed',L==='en');$('l-bm').setAttribute('aria-pressed',L==='bm');
-  $('qs').innerHTML=Q.map(([k,q])=>`<div class="q" role="group" aria-labelledby="ql-${k}"><span class="l" id="ql-${k}">${t[q]}</span><div class="seg">${t[q+'_o'].map((o,i)=>`<button data-k="${k}" data-v="${i}" aria-pressed="${st[k]===i}">${o}</button>`).join('')}</div></div>`).join('');
-  const r=proj(s,MODEL.b,inp),last=r[16],D=DR.map(b=>proj(s,b,inp).map(x=>x.gi));
-  const lo=YRS.map((_,i)=>pc(D.map(d=>d[i]),.05)),hi=YRS.map((_,i)=>pc(D.map(d=>d[i]),.95));
-  const ch=last.gi-s.gini,dir=Math.abs(ch)<0.005?'same':ch>0?'rise':'fall';
-  $('sent').innerHTML=t.sent(esc(st.state),t[dir],s.gini.toFixed(3),last.gi.toFixed(3),dir==='rise'?'up':'');
-  $('range').textContent=t.range(lo[16].toFixed(3),hi[16].toFixed(3));
-  $('nums').innerHTML=`<div><strong>${s.gini.toFixed(3)}</strong>${t.n1}</div><div><strong>${last.gi.toFixed(3)}</strong>${t.n2}</div><div><strong>${s.oadr.toFixed(0)} → ${last.o.toFixed(0)}</strong>${t.n3(s.oadr.toFixed(0))}, ${last.o.toFixed(0)} ${t.n3b}</div>`;
-  const mx=Math.max(...last.p.map(Math.abs),0.01);
-  $('drv').innerHTML=last.p.map((v,i)=>{const w=Math.abs(v)/mx*48,word=Math.abs(v)<0.002?t.none:v>0?t.up:t.down;return `<div><span>${t.d[i]}</span><span class="t"><s></s><i style="left:${v>=0?50:50-w}%;width:${w}%;background:${v>0?'var(--up)':'var(--teal)'}"></i></span><em>${word} (${v>=0?'+':'−'}${Math.abs(v).toFixed(3)})</em></div>`}).join('');
-  draw(s.hist_year.map((y,i)=>[y,s.hist_gini[i]]),r.map(x=>[x.y,x.gi]),lo,hi);
+function placeTag(){const t=$('tag');if(!t)return;const W=t.parentNode.clientWidth,x=V/SC*W;t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x-t.offsetWidth/2))+'px';const z=$('zone'),l=t.offsetLeft+t.offsetWidth+rem()*.4;z.style.left=l+'px';z.style.visibility=l+z.offsetWidth>W?'hidden':''}
+
+function simChart(){
+  const el=$('sim');if(!el)return;const L=T[S.lang].s,c=S.c,r=rem(),W=el.clientWidth,H=Math.round(Math.min(r*12.5,Math.max(r*10,W*.62)));
+  const p=path(c,S.h,S.sp)||[];let m=.2;for(const h of [0,2030,2040,2050])for(const s of SPEND)for(const q of path(c,h,s)||[])m=Math.max(m,Math.abs(q[2]),Math.abs(q[3]));
+  const st=[.2,.5,1,2,5,10,20].find(x=>m/x<=2.2)||50;m=Math.max(m*1.05,REAL?st*1.05:0);
+  const pl=REAL?r*2.4:4,pr=r*1.3,pt=r*1.6,pb=r*1.7,X=y=>pl+(y-BASE)/(LAST-BASE)*(W-pl-pr),Y=v=>pt+(m-v)/(2*m)*(H-pt-pb);
+  const li=k=>p.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[k]).toFixed(1)).join('');
+  let g='';
+  if(REAL)for(let v=-Math.floor(m/st)*st;v<=m;v+=st)g+=`<path d="M${pl} ${Y(v)}H${W-pr}" stroke="var(--track)" stroke-width="2"/><text x="${pl-r*.3}" y="${Y(v)+r*.35}" text-anchor="end" fill="var(--ink)">${v>0?'+':v<0?'−':''}${+Math.abs(v).toFixed(1)}</text>`;
+  else g+=`<path d="M${pl} ${pt}H${W-pr}M${pl} ${H-pb}H${W-pr}" stroke="var(--track)" stroke-width="2"/>`;
+  if(p.length)g+=`<path d="${li(3)}${[...p].reverse().map(q=>'L'+X(q[0]).toFixed(1)+' '+Y(q[2]).toFixed(1)).join('')}Z" fill="var(--teal)" opacity=".24"/>`;
+  g+=`<path d="M${pl} ${Y(0)}H${W-pr}" stroke="var(--ink)" stroke-width="5" stroke-dasharray="14 9"/>`;
+  if(p.length){const e=p.at(-1);g+=`<path d="${li(1)}" fill="none" stroke="var(--teal)" stroke-width="9" stroke-linejoin="round"/><circle cx="${X(e[0])}" cy="${Y(e[1])}" r="${r*.42}" fill="var(--sun)" stroke="var(--teal)" stroke-width="6"/>`}
+  for(const y of [2030,2040,2050])g+=`<text x="${X(y)}" y="${H-r*.4}" text-anchor="middle" fill="var(--ink)">${y}</text>`;
+  g+=`<text x="${pl}" y="${r*1.05}" fill="var(--ink)">↑ ${L.wide}</text><text x="${pl+r*.2}" y="${H-pb-r*.35}" fill="var(--ink)">↓ ${L.narrow}</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${$('say').textContent}">${g}</svg>`;
 }
-$('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;st[b.dataset.k]=+b.dataset.v;render();});
-$('st').addEventListener('change',()=>{st.state=$('st').value;render()});
-$('rs').addEventListener('click',()=>{Object.assign(st,{a:1,i:1,j:1,w:0,h:0});render()});
-const setL=l=>{L=l;try{localStorage.setItem('aisim-lang',l)}catch(e){}render()};
-$('l-en').addEventListener('click',()=>setL('en'));$('l-bm').addEventListener('click',()=>setL('bm'));
-$('st').value=st.state;render();
-let lw=0;const ro=new ResizeObserver(()=>{const w=$('ch').clientWidth;if(Math.abs(w-lw)>2){lw=w;render()}});ro.observe($('ch'));
+function simUpdate(){ // refresh in place, so a slider keeps focus while it moves
+  const L=T[S.lang].s,c=S.c,st=stops(c),i=st.indexOf(S.h),j=SPEND.indexOf(S.sp),p=path(c,S.h,S.sp);
+  document.querySelectorAll('.pick .b').forEach(b=>{const on=b.dataset.p===c;b.setAttribute('aria-pressed',on);b.querySelector('.t').textContent=on?'✓':''});
+  const pc=pace(c,S.h),at_=S.h?L.pu(S.h):L.pr;
+  $('ageo').innerHTML=`<b>${pc>=0?'+':'−'}${Math.abs(pc).toFixed(2)}</b> ${L.pts}<br>${at_}`;
+  const st_=S.sp===0?L.same:S.sp>0?L.more(S.sp):L.less(-S.sp);$('spo').innerHTML=`<b>${st_}</b><br>${L.sps}`;
+  for(const [id,k,n,t] of [['age',i,3,`${pc.toFixed(2)} ${L.pts}, ${at_}`],['sp',j,4,st_]]){const e=$(id);e.value=k;e.style.setProperty('--f',k/n*100+'%');e.setAttribute('aria-valuetext',t);for(const [q,d] of [['dn',k===0],['up',k===n]]){const b=$(id+'-'+q);if(d&&document.activeElement===b)e.focus({preventScroll:true});b.disabled=d}}
+  let t;if(p===null)t=L.none;else if(!p.length)t=L.start;else{const [y,d,l,h]=p.at(-1),f=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1);
+    t=REAL?L.res(y,d,f(l),f(h))+(l<=0&&h>=0?L.unsure:''):Math.abs(d)<.05?L.exz(y):L.exs(y,d)}
+  $('say').textContent=t;simChart();
+}
+function crowdDraw(el,n,truth){const W=el.clientWidth,co=W<560?20:25,cw=W/co,s=Math.min(cw/13,1.9),rh=26*s,ra=100/co,re=Math.ceil(60/co);
+  let g='';for(let i=0;i<100;i++)g+=adult(cw*(i%co+.5),rh*(Math.floor(i/co)+1)-2,s,'var(--teal)');const y0=rh*ra+12;
+  for(let i=0;i<Math.max(n,truth||0);i++)g+=`<g opacity="${truth!=null&&i>=truth?.25:1}">${elder(cw*(i%co+.42),y0+rh*(Math.floor(i/co)+1)-2,s,'var(--red)')}</g>`;
+  const H=y0+rh*re+4;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">${g}</svg>`}
+function yearDraw(el){const L=T[S.lang],r=rem(),W=el.clientWidth,H=r*10,a=2000,b=Y1,pl=r*1.6,pr=r*1.3,pt=r*.7,pb=r*1.6,top=Math.max(50,V+10),X=y=>pl+(y-a)/(b-a)*(W-pl-pr),Y=v=>pt+(1-v/top)*(H-pt-pb);
+  let d='',g='';for(let y=a;y<=b;y++)d+=(y>a?'L':'M')+X(y).toFixed(1)+' '+Y(at('MY',y)).toFixed(1);
+  for(let v=0;v<=top;v+=25)g+=`<path d="M${pl} ${Y(v)}H${W-pr}" stroke="var(--track)" stroke-width="2"/><text x="${pl-r*.25}" y="${Y(v)+r*.35}" text-anchor="end" fill="var(--ink)">${v}</text>`;
+  for(const y of [2000,2040,2080])g+=`<text x="${X(y)}" y="${H-r*.35}" text-anchor="middle" fill="var(--ink)">${y}</text>`;
+  g+=`<path d="M${pl} ${Y(V)}H${W-pr}" stroke="var(--red)" stroke-width="5" /><text x="${pl+r*.2}" y="${Y(V)-r*.35}" fill="var(--red)" font-weight="700">${L.line}</text><path d="${d}" fill="none" stroke="var(--teal)" stroke-width="8"/><circle cx="${X(MYX)}" cy="${Y(V)}" r="${r*.4}" fill="var(--sun)" stroke="var(--teal)" stroke-width="6"/><text x="${X(MYX)+r*.2}" y="${Y(V)+r*1.5}" font-weight="700" fill="var(--ink)">${MYX}</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${L.z.chart}: ${MYX}">${g}</svg>`}
+
+/* ---------- state and screens ---------- */
+const VIEWS=['today','simulate','quiz'];
+const fresh=()=>({i:-1,a:{},p:{}});
+let S={lang:'en',view:'today',sel:'MY',c:SIMS[0],h:2050,sp:0,...fresh()};
+const det=(id,h,p)=>`<details id="${id}"><summary>${h}</summary><p>${p}</p></details>`;
+const canSim=c=>SIMS.includes(c);
+function card(){const L=T[S.lang],c=S.sel,y=cross(c);
+  return`<h2>${fl(c)}${L.names[c]}</h2><div class="bigr"><span class="big">${Math.round(at(c,NOW))}</span><span>${L.w.unit}</span></div>${SET?`<p>${past(c)?L.w.past(y):y?L.w.soon(y):L.w.never}</p>`:''}<p style="margin-bottom:.3rem">${L.w.gap(closed(c))}</p><div class="gapb" aria-hidden="true"><i style="width:${100-closed(c)}%"></i><i style="width:${closed(c)}%"></i></div>${canSim(c)?`<button class="b go" id="gosim">${L.w.sim(L.names[c])}</button>`:`<p>${L.w.no}</p>`}`}
+const G=k=>k==='crowd'||k==='fut'; // guess with the crowd picture
+const near=(d,a,b,c)=>d<=a?10:d<=b?7:d<=c?4:0;
+const SCORE={fut:a=>near(Math.abs(a-MYF),2,5,10),crowd:a=>near(Math.abs(a-MYN),2,5,10),fast:a=>a===FAST?10:0,mean:a=>a===1?10:0,tf:a=>(a[0]===0?5:0)+(a[1]===1?5:0),sort:a=>Math.round(ALL.filter(c=>!!a[c]===past(c)).length*10/6),year:a=>near(Math.abs(a-MYX),3,8,15)};
+const INIT={crowd:30,fut:MYN,year:2035,tf:{},sort:{},fast:null,mean:null};
+const ready=(k,a)=>k==='tf'?a[0]!=null&&a[1]!=null:k==='sort'?ALL.every(c=>a[c]!=null):a!=null;
+const total=()=>Object.values(S.p).reduce((x,y)=>x+y,0);
+const btn=(done,on,right,attrs,html)=>`<button class="b ${done&&right?'y':done&&on?'x':''}" ${attrs} aria-pressed="${on}" ${done?'disabled':''}>${html}${done?(right?tick:on?cross_:''):`<span class="t" aria-hidden="true">${on?'✓':''}</span>`}</button>`;
+function qbody(k,L,a,done){const q=L[k];
+  if(G(k)||k==='year'){const [lo,hi]=G(k)?[0,60]:[Y0,Y1];
+    const sl=`<p class="num"><span id="val">${a}</span>${G(k)?`<small>${q.u}</small>`:''}</p>${done?'':`<div class="sl"><button class="b" id="q-dn" aria-label="${L.s.dn}">−</button><input type="range" id="qs" min="${lo}" max="${hi}" value="${a}" aria-label="${q.q}"><button class="b" id="q-up" aria-label="${L.s.up}">+</button></div>`}`;
+    return G(k)?`<div id="viz"></div>${sl}`:`${sl}<div id="viz"></div>`}
+  if(k==='fast')return`<div class="opt c">${FASTSET.map(c=>btn(done,a===c,c===FAST,`data-v="${c}"`,fl(c)+`<span>${L.names[c]}</span>`)).join('')}</div>`;
+  if(k==='mean')return`<div class="opt">${q.o.map((o,i)=>btn(done,a===i,i===1,`data-v="${i}"`,`<span>${o}</span>`)).join('')}</div>`;
+  const rows=k==='tf'?q.o.map((o,i)=>[i,o,[[1,q.t],[0,q.f]],i]):ALL.map(c=>[c,fl(c)+L.names[c],[[0,q.b],[1,q.p]],+past(c)]);
+  return rows.map(([id,h,o,right])=>`<div class="sort ${k==='tf'?'st':''}"><span>${h}</span><div class="pair" role="group">${o.map(([v,t])=>btn(done,a[id]===v,v===right,`data-k="${id}" data-v="${v}"`,`<span>${t}</span>`)).join('')}</div></div>`).join('')}
+function fback(k,L,a){const p=S.p[k],q=L[k];let x='';
+  if(k==='fast'){const m=speed(FAST);x=`<div class="bars">${[...FASTSET].sort((a,b)=>speed(b)-speed(a)).map(c=>`<div class="${c===FAST?'m':''}"><span>${L.names[c]}</span><b>+${speed(c).toFixed(1)}</b><i style="width:${speed(c)/m*100}%"></i></div>`).join('')}</div><p>${q.cap}</p>`}
+  if(k==='sort')x=board();
+  const r=typeof q.r==='function'?q.r(k==='sort'?ALL.filter(c=>!!a[c]===past(c)).length:a):q.r;
+  return`<div class="fb"><h3 id="fbh" tabindex="-1"><span>${p===10?L.z.good:p===0?L.z.bad:G(k)||k==='year'?(p<7?L.z.far:L.z.near):L.z.part}</span><b>${L.z.pts(p)}</b></h3><p>${r}</p>${x}</div>`}
+function quiz(L){const z=L.z,ex=L.exnote?`<p class="ex">${L.exnote}</p>`:'';
+  if(S.i<0)return`<div class="q"><h1 id="hd" tabindex="-1">${z.h}</h1><p>${z.intro}</p><div id="viz"></div><div class="row"><button class="b go" id="next">${z.start}</button></div></div>`;
+  if(S.i>=ROUNDS.length){const s=total();return`<div class="q"><div class="score">${s}<small> / ${MAX}</small></div><h1 id="hd" tabindex="-1">${z.end(s/MAX)}</h1><h3>${z.take}</h3><ul>${z.tk.map(t=>`<li>${t}</li>`).join('')}</ul><div class="row"><button class="b go" id="again">${z.again}</button><button class="b" id="copy">${z.copy}</button></div><p id="cp" role="status"></p></div>`}
+  const k=ROUNDS[S.i],q=L[k];if(!(k in S.a))S.a[k]=INIT[k]&&typeof INIT[k]==='object'?{}:INIT[k];const a=S.a[k],done=k in S.p;
+  return`<div class="q"><div class="prog">${ROUNDS.map((_,j)=>`<i class="${j<S.i||(j===S.i&&done)?'d':j===S.i?'n':''}"></i>`).join('')}<span>${z.of(S.i+1,ROUNDS.length)}</span></div><h2 id="hd" tabindex="-1">${q.q}</h2><p>${q.h}</p>${k==='sort'||k==='year'?ex:''}${qbody(k,L,a,done)}${done?fback(k,L,a):''}<div class="row">${done?`<button class="b go" id="next">${S.i+1<ROUNDS.length?z.next:z.finish}</button>`:`<button class="b go" id="check" ${ready(k,a)?'':'disabled'}>${z.check}</button>`}</div></div>`}
+function pics(){placeTag();if(S.view==='simulate')simChart();const v=$('viz');if(!v)return;const k=ROUNDS[S.i];
+  if(S.i<0)crowdDraw(v,20);else if(G(k))crowdDraw(v,S.a[k],k in S.p?(k==='fut'?MYF:MYN):null);else if(k==='year'&&k in S.p)yearDraw(v)}
+let render=function(focus){
+  const L=T[S.lang],w=L.w,s=L.s,open=[...document.querySelectorAll('details[open]')].map(d=>d.id);
+  document.documentElement.lang=S.lang;document.title=L.brand;$('brand').textContent=L.brand;
+  $('l-en').setAttribute('aria-pressed',S.lang==='en');$('l-ms').setAttribute('aria-pressed',S.lang==='ms');
+  VIEWS.forEach((v,i)=>{const b=$('n-'+v);b.textContent=L.nav[i];if(v===S.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(S.view==='today')app.innerHTML=`<h1 id="hd" tabindex="-1">${w.h}</h1>${L.exnote?`<p class="ex">${L.exnote}</p>`:`<p style="max-width:none">${L.cite}</p>`}<div class="two">${board(S.sel)}<div class="card" id="card" aria-live="polite">${card()}</div></div><div style="margin-top:.8rem">${det('d1',w.what,w.whatp)}${det('d5',w.gw,w.gwp)}${det('d2',L.src,L.srcp)}</div>`;
+  else if(S.view==='simulate'){const rest=ALL.filter(c=>!canSim(c)).map(c=>L.names[c]);
+    const slide=(id,lab,o,n,a,b)=>`<div class="ctl"><h3 id="${id}-l">${lab}</h3><output id="${o}"></output><div class="sl"><button class="b" id="${id}-dn" aria-label="${lab}: ${s.dn}">−</button><input type="range" id="${id}" min="0" max="${n}" step="1" aria-labelledby="${id}-l"><button class="b" id="${id}-up" aria-label="${lab}: ${s.up}">+</button></div><div class="ends" aria-hidden="true"><span>${a}</span><span>${b}</span></div></div>`;
+    app.innerHTML=`<h1 id="hd" tabindex="-1">${s.h}</h1>${REAL?'':`<p class="ex">${s.ex}</p>`}<div class="pick" role="group">${SIMS.map(c=>`<button class="b" data-p="${c}">${fl(c)}<span>${L.names[c]}</span><span class="t" aria-hidden="true"></span></button>`).join('')}</div>
+    <div class="simg"><div class="cgo"><div class="key"><span style="--c:var(--teal)">${s.me}</span><span style="--c:var(--ink)">${s.ba}</span></div>${REAL?`<div>${s.axis} (${s.band.toLowerCase()}: ${COLUMNS.level}%)</div>`:''}<div id="sim"></div></div><div class="ctls">${slide('age',s.age,'ageo',3,s.slower,s.faster)}${slide('sp',s.sp,'spo',4,s.lessE,s.moreE)}<button class="b" id="reset">${s.reset}</button></div><p class="say" id="say" aria-live="polite"></p></div>
+    <div style="margin-top:.8rem">${rest.length?`<p>${s.other(rest)}</p>`:''}${det('d3',s.why,s.whyp)}${det('d4',s.how,s.howp)}</div>`;simUpdate()}
+  else app.innerHTML=quiz(L);
+  open.forEach(i=>{if($(i))$(i).open=true});pics();
+  if(focus){const e=$(focus);if(e){e.focus({preventScroll:true});if(focus==='hd')scrollTo(0,0);else e.scrollIntoView({block:'start'})}}
+};
+function go(v){S.view=v;try{if(location.hash.slice(1)!==v)location.hash=v}catch{}render('hd')}
+function step(id,d){if(id==='age'){const s=stops(S.c),n=s[s.indexOf(S.h)+d];if(n!==undefined)S.h=n}else{const n=SPEND[SPEND.indexOf(S.sp)+d];if(n!==undefined)S.sp=n}simUpdate()}
+function qset(v){const k=ROUNDS[S.i],[lo,hi]=G(k)?[0,60]:[Y0,Y1];S.a[k]=Math.max(lo,Math.min(hi,v));const e=$('qs');e.value=S.a[k];e.style.setProperty('--f',(S.a[k]-lo)/(hi-lo)*100+'%');$('val').textContent=S.a[k];if(G(k))crowdDraw($('viz'),S.a[k])}
+const render0=render;render=(f)=>{render0(f);if($('qs'))qset(S.a[ROUNDS[S.i]])};
+app.addEventListener('input',e=>{const v=+e.target.value;if(e.target.id==='age'){S.h=stops(S.c)[v];simUpdate()}else if(e.target.id==='sp'){S.sp=SPEND[v];simUpdate()}else if(e.target.id==='qs')qset(v)});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=ROUNDS[S.i],d=b.dataset;
+  if(d.c){S.sel=d.c;app.querySelectorAll('.lane').forEach(x=>x.setAttribute('aria-pressed',x===b));$('card').innerHTML=card();if(innerWidth<1000)$('card').scrollIntoView({block:'nearest'})}
+  else if(b.id==='gosim'){S.c=S.sel;go('simulate')}
+  else if(d.p){S.c=d.p;simUpdate()}
+  else if(b.id==='reset'){S.h=0;S.sp=0;simUpdate()}
+  else if(/^(age|sp)-(dn|up)$/.test(b.id)){const [i,q]=b.id.split('-');step(i,q==='up'?1:-1)}
+  else if(b.id==='q-dn'||b.id==='q-up')qset(S.a[k]+(b.id==='q-up'?1:-1))
+  else if(b.id==='next'){S.i++;render('hd')}
+  else if(b.id==='check'){S.p[k]=SCORE[k](S.a[k]);render('fbh')}
+  else if(b.id==='again'){Object.assign(S,fresh());render('hd')}
+  else if(b.id==='copy'){const L=T[S.lang].z,t=L.ctext(total());Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>$('cp').textContent=L.copied,()=>$('cp').textContent=t)}
+  else if(d.v!=null){if(d.k!=null)S.a[k][d.k]=+d.v;else S.a[k]=k==='fast'?d.v:+d.v;
+    b.parentNode.querySelectorAll('.b').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.querySelector('.t').textContent=x===b?'✓':''});$('check').disabled=!ready(k,S.a[k])}
+});
+for(const v of VIEWS)$('n-'+v).addEventListener('click',()=>go(v));
+for(const l of ['en','ms'])$('l-'+l).addEventListener('click',()=>{S.lang=l;try{localStorage.setItem('sim-lang',l)}catch{}render()});
+const fromHash=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:null};
+addEventListener('hashchange',()=>{const v=fromHash()||'today';if(v!==S.view){S.view=v;render('hd')}});
+try{if(localStorage.getItem('sim-lang')==='ms')S.lang='ms'}catch{}
+S.view=fromHash()||'today';
+let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth!==lw||Math.abs(innerHeight-lh)>150){lw=innerWidth;lh=innerHeight;pics()}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.a&&d.p&&VIEWS.includes(d.view))Object.assign(S,d);if(!canSim(S.c))S.c=SIMS[0];render()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
