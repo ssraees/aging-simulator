@@ -66,8 +66,7 @@ button.lane{cursor:pointer}
 .card h2{display:flex;align-items:center;gap:.5rem}
 .big{font-size:3.4rem;line-height:1;font-weight:700}
 .card .b{margin-top:auto}
-.bigr .big{flex:none}.chip{background:var(--sun);color:#10201f;padding:0 .25rem;border-radius:.2rem}.bigr{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;line-height:1.2}
-.gapb{display:flex;width:100%;height:.9rem;margin:0 0 .7rem;background:var(--track)}.gapb i{background:var(--bar)}.gapb i+i{background:var(--sun);box-shadow:inset 0 0 0 3px #10201f}
+.bigr .big{flex:none}.bigr{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;line-height:1.2}
 @media(max-width:600px){.bigr{display:block}}
 @media(max-width:999px){.zone,.axis span:nth-child(even){display:none}}
 @media(min-width:1000px){
@@ -133,7 +132,7 @@ ul{margin:0 0 .6rem;padding-left:1.1rem}li{margin:.25rem 0}
       stage3_results.csv. Check them with "describe" in the pilot (Step 6).
       Once that file is pasted in, only the economies in it can be simulated.
    ================================================================== */
-const THRESHOLD = {value: 18};
+const THRESHOLD = {value: null};
 const COLUMNS = {mean: 'mean', low: 'll_95', high: 'ul_95', level: 95};
 const NOW = 2026, BASE = 2024, LAST = 2050;
 const SPEND = [-10, 0, 10, 20, 30];
@@ -157,9 +156,6 @@ const speed=c=>(at(c,NOW)-at(c,NOW-10))/10;
 const recent=c=>(at(c,BASE)-at(c,BASE-10))/10;
 const pace=(c,h)=>h?(at(c,h)-at(c,BASE))/(h-BASE):recent(c);      // same formulas as Step 4 of the do-file
 const stops=c=>[0,2030,2040,2050].sort((a,b)=>pace(c,a)-pace(c,b)); // slowest to fastest
-/* Gini before and after taxes and benefits, 2019: SWIID 9.92, from Wedge_models_WDI_2012_2019 (gini_mkt, gini_disp) */
-const GINI={MY:[41.3,38.7],SG:[42.2,36.9],CN:[48.4,41.1],TH:[39.4,37.4],KR:[39.7,33.7],JP:[45.9,30.8]};
-const closed=c=>Math.round((1-GINI[c][1]/GINI[c][0])*100);
 const ALL=['MY','SG','CN','TH','KR','JP'],FASTSET=['MY','SG','KR','JP'];
 const FAST=FASTSET.reduce((a,c)=>speed(c)>speed(a)?c:a);
 const MYX=cross('MY'),MYN=Math.round(at('MY',NOW)),Y0=2026,Y1=2080;
@@ -199,14 +195,14 @@ en:{brand:'Ageing-inequality simulator',nav:['Today','Future','Quiz'],
  names:{MY:'Malaysia',SG:'Singapore',CN:'China',TH:'Thailand',KR:'South Korea',JP:'Japan'},
  line:'Threshold',
  cite:`As a country ages, its income gap can grow. Taxes and benefits help to close it. Past the <b class="red">threshold of ${VR}</b>, that help may stop keeping up.`,
- exnote:SET?'':'<b>Threshold: still being estimated.</b> It will appear here as a line once the study has found it.',
+ exnote:SET?'':'<b>Illustrative screen. Threshold: to be estimated.</b> The study will test for it. If there is one, it will appear here as a line.',
  w:{h:SET?'Who has passed the ageing threshold?':'How old is each country’s population?',axis:'Older people (65+) for every 100 people of working age (15 to 64)',yax:'Country',zone:'Past the line →',
-  gap:p=>`Taxes and benefits close about <b class="chip">${p}%</b> of its income gap (2019).`,gw:'How much of the income gap gets closed?',gwp:`The yellow part of the bar is the share of the income gap that taxes and benefits close. It compares the Gini, a measure of how unevenly income is shared, before and after them. Benefits here are cash payments such as public pensions. For Malaysia the Gini goes from ${GINI.MY[0].toFixed(1)} to ${GINI.MY[1].toFixed(1)}, and for Japan from ${GINI.JP[0].toFixed(1)} to ${GINI.JP[1].toFixed(1)}. Older does not always mean more help: Thailand is older than Singapore but closes less of its gap.`,
+  tbe:'<b>Threshold:</b> to be estimated.',
   unit:'older people for every 100 of working age',
   past:y=>`<b>Past the threshold</b> since ${y}.`,soon:y=>`<b>Not past the threshold.</b> On UN projections, it gets there around <b>${y}</b>.`,never:'<b>Not past the threshold</b> before 2100.',
   sim:n=>`Simulate ${n}`,no:'No simulation: a stable long-run link was not found.',
-  what:'What is the threshold?',whatp:SET?`Taxes and benefits narrow the gap between rich and poor. They are expected to do more of it as a country ages, but only up to a point. That point is the threshold. The value used here, ${VR} older people for every 100 of working age, is a working value from early analysis. The study will test and confirm it. The threshold is a guide drawn from many countries, not any one country’s own tipping point. Nothing jumps the day a country crosses it.`:'Taxes and government spending help narrow the gap between rich and poor. The study asks whether there is a level of ageing where that help starts to fall behind. The threshold marks that level. It will be a guide drawn from many countries, not any one country’s own tipping point, and nothing jumps the day a country crosses it.'},
- s:{h:'What could happen to the income gap?',age:'How fast it ages',sp:'Government spending',
+  what:'What is the threshold?',whatp:SET?`Taxes and benefits narrow the gap between rich and poor. They are expected to do more of it as a country ages, but only up to a point. That point is the threshold. The value used here, ${VR} older people for every 100 of working age, is a working value from early analysis. The study will test and confirm it. The threshold is a guide drawn from many countries, not any one country’s own tipping point. Nothing jumps the day a country crosses it.`:'Taxes and benefits help narrow the gap between rich and poor. The study asks whether there is a level of ageing where that help starts to fall behind. If there is one, the threshold marks that level. It will be a guide drawn from many countries, not any one country’s own tipping point, and nothing jumps the day a country crosses it.'},
+ s:{h:'What could happen to the income gap?',age:'How fast it ages',sp:'Government consumption',
   pts:'points a year',pr:'Its pace from 2014 to 2024',pu:y=>`The UN’s projected pace to ${y}`,
   same:'No change',more:p=>`${p}% more`,less:p=>`${p}% less`,sps:'Compared with its usual path',
   slower:'Slower',faster:'Faster',lessE:'Less',moreE:'More',dn:'Lower',up:'Higher',reset:'Reset',
@@ -219,8 +215,8 @@ en:{brand:'Ageing-inequality simulator',nav:['Today','Future','Quiz'],
   unsure:' The range includes zero, so the direction is uncertain.',
   other:no=>`No stable long-run link was found for: ${no.join(', ')}.`,
   why:'Why does ageing matter?',whyp:'Incomes grow apart over a lifetime, so a country with more older people can have a wider gap. Living on savings adds to this, because savings vary widely. Pensions, taxes and public spending can narrow the gap. Families who save more for a longer life may narrow it too.',
-  how:'How to read this',howp:'The Gini measures how unevenly income is shared. A higher Gini means a wider gap. The chart compares your choice with a path where ageing keeps its recent pace and spending stays on its usual path. Results are model predictions, not the effect of a particular policy. Government spending here covers public services, and leaves out pensions and cash payments.'},
- src:'Sources',srcp:`${SET?'Threshold: a working value from early analysis, to be confirmed by this study. ':''}Population: United Nations, World Population Prospects 2024. Figures from 2024 are projections (medium variant). Income gap: Standardized World Income Inequality Database (SWIID) 9.92, 2019. These are estimates with a margin of error, so small differences, such as between Malaysia and Thailand, should not be ranked. “Older people” are 65 and above. “Working age” is 15 to 64. No answers are collected.`,
+  how:'How to read this',howp:'The Gini measures how unevenly income is shared. A higher Gini means a wider gap. The chart compares your choice with a path where ageing keeps its recent pace and government consumption stays on its usual path. Results are model predictions, not the effect of a particular policy. Government consumption covers public services, and leaves out pensions and cash payments.'},
+ src:'Sources',srcp:`${SET?'Threshold: a working value from early analysis, to be confirmed by this study. ':''}Population: United Nations, World Population Prospects 2024. Figures from 2024 are projections (medium variant). “Older people” are 65 and above. “Working age” is 15 to 64. No answers are collected.`,
  z:{h:'How much do you know about ageing?',intro:`${ROUNDS.length} quick questions. About three minutes.`,start:'Start the quiz',
   of:(i,n)=>`${i} of ${n}`,check:'Check my answer',next:'Next question',finish:'See my score',pts:p=>`+${p} points`,
   good:'Spot on!',near:'Close!',far:'Not far off',part:'Partly right',bad:'Not quite',
@@ -239,14 +235,14 @@ ms:{brand:'Simulator penuaan dan ketidaksamaan',nav:['Kini','Simulasi','Kuiz'],
  names:{MY:'Malaysia',SG:'Singapura',CN:'China',TH:'Thailand',KR:'Korea Selatan',JP:'Jepun'},
  line:'Ambang',
  cite:`Penuaan boleh melebarkan jurang pendapatan. Cukai dan bantuan merapatkannya. Selepas <b class="red">ambang ${VR}</b>, bantuan itu mungkin tidak lagi seiring.`,
- exnote:SET?'':'<b>Ambang: masih dianggarkan.</b> Ia akan muncul di sini sebagai garis setelah kajian menemuinya.',
+ exnote:SET?'':'<b>Paparan ilustrasi. Ambang: akan dianggarkan.</b> Kajian ini akan mengujinya. Jika wujud, ia akan dipaparkan di sini sebagai garis.',
  w:{h:SET?'Siapa sudah melepasi ambang penuaan?':'Setua manakah penduduk setiap negara?',axis:'Warga tua (65+) bagi setiap 100 orang umur bekerja (15 hingga 64)',yax:'Negara',zone:'Melepasi ambang →',
-  gap:p=>`Cukai dan bantuan merapatkan kira-kira <b class="chip">${p}%</b> daripada jurang pendapatannya (2019).`,gw:'Berapa banyak jurang pendapatan dirapatkan?',gwp:`Bahagian kuning pada bar ialah bahagian jurang pendapatan yang dirapatkan oleh cukai dan bantuan. Ia membandingkan Gini, iaitu ukuran ketidaksamaan agihan pendapatan, sebelum dan selepasnya. Bantuan di sini ialah bayaran tunai seperti pencen awam. Bagi Malaysia, Gini berubah daripada ${GINI.MY[0].toFixed(1)} kepada ${GINI.MY[1].toFixed(1)}, dan bagi Jepun daripada ${GINI.JP[0].toFixed(1)} kepada ${GINI.JP[1].toFixed(1)}. Lebih tua tidak semestinya lebih banyak bantuan: Thailand lebih tua daripada Singapura tetapi kurang merapatkan jurangnya.`,
+  tbe:'<b>Ambang:</b> akan dianggarkan.',
   unit:'warga tua bagi setiap 100 orang umur bekerja',
   past:y=>`<b>Sudah melepasi ambang</b> sejak ${y}.`,soon:y=>`<b>Belum melepasi ambang.</b> Menurut unjuran PBB, sekitar <b>${y}</b>.`,never:'<b>Belum melepasi ambang</b> sebelum 2100.',
   sim:n=>`Simulasi ${n}`,no:'Tiada simulasi: hubungan jangka panjang yang stabil tidak ditemui.',
-  what:'Apakah ambang ini?',whatp:SET?`Cukai dan bantuan merapatkan jurang antara kaya dan miskin. Kesannya dijangka bertambah apabila negara menua, tetapi hanya sehingga satu tahap. Tahap itulah ambang. Nilai di sini, ${VR} warga tua bagi setiap 100 orang umur bekerja, ialah nilai kerja daripada analisis awal. Kajian ini akan menguji dan mengesahkannya. Ambang ialah panduan daripada banyak negara, bukan titik perubahan bagi mana-mana negara. Tiada lonjakan pada hari sesebuah negara melepasinya.`:'Cukai dan perbelanjaan kerajaan membantu merapatkan jurang antara kaya dan miskin. Kajian ini bertanya sama ada wujud satu tahap penuaan apabila bantuan itu mula ketinggalan. Ambang menandakan tahap tersebut. Ia akan menjadi panduan daripada banyak negara, bukan titik perubahan bagi mana-mana negara, dan tiada lonjakan pada hari sesebuah negara melepasinya.'},
- s:{h:'Apa mungkin berlaku kepada jurang pendapatan?',age:'Kepantasan penuaan',sp:'Perbelanjaan kerajaan',
+  what:'Apakah ambang ini?',whatp:SET?`Cukai dan bantuan merapatkan jurang antara kaya dan miskin. Kesannya dijangka bertambah apabila negara menua, tetapi hanya sehingga satu tahap. Tahap itulah ambang. Nilai di sini, ${VR} warga tua bagi setiap 100 orang umur bekerja, ialah nilai kerja daripada analisis awal. Kajian ini akan menguji dan mengesahkannya. Ambang ialah panduan daripada banyak negara, bukan titik perubahan bagi mana-mana negara. Tiada lonjakan pada hari sesebuah negara melepasinya.`:'Cukai dan bantuan membantu merapatkan jurang antara kaya dan miskin. Kajian ini bertanya sama ada wujud satu tahap penuaan apabila bantuan itu mula ketinggalan. Jika wujud, ambang menandakan tahap tersebut. Ia akan menjadi panduan daripada banyak negara, bukan titik perubahan bagi mana-mana negara, dan tiada lonjakan pada hari sesebuah negara melepasinya.'},
+ s:{h:'Apa mungkin berlaku kepada jurang pendapatan?',age:'Kepantasan penuaan',sp:'Penggunaan kerajaan',
   pts:'mata setahun',pr:'Kadar 2014 hingga 2024',pu:y=>`Kadar unjuran PBB hingga ${y}`,
   same:'Tiada perubahan',more:p=>`${p}% lebih`,less:p=>`${p}% kurang`,sps:'Berbanding laluan biasa',
   slower:'Perlahan',faster:'Pantas',lessE:'Kurang',moreE:'Lebih',dn:'Kurangkan',up:'Tambah',reset:'Set semula',
@@ -259,8 +255,8 @@ ms:{brand:'Simulator penuaan dan ketidaksamaan',nav:['Kini','Simulasi','Kuiz'],
   unsure:' Julat ini merangkumi sifar, jadi arahnya tidak pasti.',
   other:no=>`Tiada hubungan jangka panjang yang stabil ditemui bagi: ${no.join(', ')}.`,
   why:'Mengapa penuaan penting?',whyp:'Pendapatan semakin berbeza sepanjang hayat, jadi negara yang mempunyai lebih ramai warga tua boleh mengalami jurang yang lebih lebar. Hidup dengan simpanan menambah kesan ini, kerana jumlah simpanan sangat berbeza. Pencen, cukai dan perbelanjaan awam boleh merapatkan jurang. Keluarga yang menabung lebih untuk hayat yang panjang juga mungkin merapatkannya.',
-  how:'Cara membaca carta',howp:'Gini mengukur sejauh mana pendapatan diagihkan secara tidak sama rata. Gini yang lebih tinggi bermaksud jurang yang lebih lebar. Carta ini membandingkan pilihan anda dengan keadaan apabila penuaan kekal pada kadar terkini dan perbelanjaan kekal pada laluan biasa. Hasilnya ialah ramalan model, bukan kesan dasar tertentu. Perbelanjaan kerajaan di sini merangkumi perkhidmatan awam, dan tidak termasuk pencen serta bantuan tunai.'},
- src:'Sumber',srcp:`${SET?'Ambang: nilai kerja daripada analisis awal, akan disahkan oleh kajian ini. ':''}Penduduk: Pertubuhan Bangsa-Bangsa Bersatu (PBB), World Population Prospects 2024. Angka dari 2024 ialah unjuran (varian sederhana). Jurang pendapatan: Standardized World Income Inequality Database (SWIID) 9.92, 2019. Angka ini ialah anggaran dengan ralat, jadi perbezaan kecil, seperti antara Malaysia dan Thailand, tidak patut dijadikan kedudukan. “Warga tua” berumur 65 tahun ke atas. “Umur bekerja” ialah 15 hingga 64 tahun. Tiada jawapan dikumpul.`,
+  how:'Cara membaca carta',howp:'Gini mengukur sejauh mana pendapatan diagihkan secara tidak sama rata. Gini yang lebih tinggi bermaksud jurang yang lebih lebar. Carta ini membandingkan pilihan anda dengan keadaan apabila penuaan kekal pada kadar terkini dan penggunaan kerajaan kekal pada laluan biasa. Hasilnya ialah ramalan model, bukan kesan dasar tertentu. Penggunaan kerajaan merangkumi perkhidmatan awam, dan tidak termasuk pencen serta bantuan tunai.'},
+ src:'Sumber',srcp:`${SET?'Ambang: nilai kerja daripada analisis awal, akan disahkan oleh kajian ini. ':''}Penduduk: Pertubuhan Bangsa-Bangsa Bersatu (PBB), World Population Prospects 2024. Angka dari 2024 ialah unjuran (varian sederhana). “Warga tua” berumur 65 tahun ke atas. “Umur bekerja” ialah 15 hingga 64 tahun. Tiada jawapan dikumpul.`,
  z:{h:'Sejauh mana anda tahu tentang penuaan?',intro:`${ROUNDS.length} soalan ringkas. Kira-kira tiga minit.`,start:'Mula kuiz',
   of:(i,n)=>`${i} / ${n}`,check:'Semak jawapan',next:'Soalan seterusnya',finish:'Lihat markah',pts:p=>`+${p} mata`,
   good:'Tepat!',near:'Hampir tepat!',far:'Agak hampir',part:'Sebahagian betul',bad:'Kurang tepat',
@@ -348,7 +344,7 @@ let S={lang:'en',view:'today',sel:'MY',c:SIMS[0],h:2050,sp:0,...fresh()};
 const det=(id,h,p)=>`<details id="${id}"><summary>${h}</summary><p>${p}</p></details>`;
 const canSim=c=>SIMS.includes(c);
 function card(){const L=T[S.lang],c=S.sel,y=cross(c);
-  return`<h2>${fl(c)}${L.names[c]}</h2><div class="bigr"><span class="big">${Math.round(at(c,NOW))}</span><span>${L.w.unit}</span></div>${SET?`<p>${past(c)?L.w.past(y):y?L.w.soon(y):L.w.never}</p>`:''}<p style="margin-bottom:.3rem">${L.w.gap(closed(c))}</p><div class="gapb" aria-hidden="true"><i style="width:${100-closed(c)}%"></i><i style="width:${closed(c)}%"></i></div>${canSim(c)?`<button class="b go" id="gosim">${L.w.sim(L.names[c])}</button>`:`<p>${L.w.no}</p>`}`}
+  return`<h2>${fl(c)}${L.names[c]}</h2><div class="bigr"><span class="big">${Math.round(at(c,NOW))}</span><span>${L.w.unit}</span></div>${SET?`<p>${past(c)?L.w.past(y):y?L.w.soon(y):L.w.never}</p>`:`<p>${L.w.tbe}</p>`}${canSim(c)?`<button class="b go" id="gosim">${L.w.sim(L.names[c])}</button>`:`<p>${L.w.no}</p>`}`}
 const G=k=>k==='crowd'||k==='fut'; // guess with the crowd picture
 const near=(d,a,b,c)=>d<=a?10:d<=b?7:d<=c?4:0;
 const SCORE={fut:a=>near(Math.abs(a-MYF),2,5,10),crowd:a=>near(Math.abs(a-MYN),2,5,10),fast:a=>a===FAST?10:0,mean:a=>a===1?10:0,tf:a=>(a[0]===0?5:0)+(a[1]===1?5:0),sort:a=>Math.round(ALL.filter(c=>!!a[c]===past(c)).length*10/6),year:a=>near(Math.abs(a-MYX),3,8,15)};
@@ -381,7 +377,7 @@ let render=function(focus){
   document.documentElement.lang=S.lang;document.title=L.brand;$('brand').textContent=L.brand;
   $('l-en').setAttribute('aria-pressed',S.lang==='en');$('l-ms').setAttribute('aria-pressed',S.lang==='ms');
   VIEWS.forEach((v,i)=>{const b=$('n-'+v);b.textContent=L.nav[i];if(v===S.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(S.view==='today')app.innerHTML=`<h1 id="hd" tabindex="-1">${w.h}</h1>${L.exnote?`<p class="ex">${L.exnote}</p>`:`<p style="max-width:none">${L.cite}</p>`}<div class="two">${board(S.sel)}<div class="card" id="card" aria-live="polite">${card()}</div></div><div style="margin-top:.8rem">${det('d1',w.what,w.whatp)}${det('d5',w.gw,w.gwp)}${det('d2',L.src,L.srcp)}</div>`;
+  if(S.view==='today')app.innerHTML=`<h1 id="hd" tabindex="-1">${w.h}</h1>${L.exnote?`<p class="ex">${L.exnote}</p>`:`<p style="max-width:none">${L.cite}</p>`}<div class="two">${board(S.sel)}<div class="card" id="card" aria-live="polite">${card()}</div></div><div style="margin-top:.8rem">${det('d1',w.what,w.whatp)}${det('d2',L.src,L.srcp)}</div>`;
   else if(S.view==='simulate'){const rest=ALL.filter(c=>!canSim(c)).map(c=>L.names[c]);
     const slide=(id,lab,o,n,a,b)=>`<div class="ctl"><h3 id="${id}-l">${lab}</h3><output id="${o}"></output><div class="sl"><button class="b" id="${id}-dn" aria-label="${lab}: ${s.dn}">−</button><input type="range" id="${id}" min="0" max="${n}" step="1" aria-labelledby="${id}-l"><button class="b" id="${id}-up" aria-label="${lab}: ${s.up}">+</button></div><div class="ends" aria-hidden="true"><span>${a}</span><span>${b}</span></div></div>`;
     app.innerHTML=`<h1 id="hd" tabindex="-1">${s.h}</h1>${REAL?'':`<p class="ex">${s.ex}</p>`}<div class="pick" role="group">${SIMS.map(c=>`<button class="b" data-p="${c}">${fl(c)}<span>${L.names[c]}</span><span class="t" aria-hidden="true"></span></button>`).join('')}</div>
